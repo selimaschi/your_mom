@@ -1,0 +1,66 @@
+table ML_BO1_Network_Archetype
+	lineageTag: fecd0094-a07f-58cb-8486-5101e7f70ba2
+
+	column local_authority_highway_current
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: e1db2235-8c82-51ac-80ea-932b82bb431e
+		summarizeBy: none
+		sourceColumn: local_authority_highway_current
+
+		annotation SummarizationSetBy = Automatic
+
+	column kmeans_archetype
+		dataType: string
+		lineageTag: 3bb73f08-6abc-5764-9855-15a2fbec9c2f
+		summarizeBy: none
+		sourceColumn: kmeans_archetype
+
+		annotation SummarizationSetBy = Automatic
+
+	column cah_archetype
+		dataType: string
+		lineageTag: 2d77d28c-6c02-5110-b708-48bb996127a1
+		summarizeBy: none
+		sourceColumn: cah_archetype
+
+		annotation SummarizationSetBy = Automatic
+
+	column network_archetype
+		dataType: string
+		lineageTag: a37b8ee5-56d6-5256-8888-8708aa2ec10b
+		summarizeBy: none
+		sourceColumn: network_archetype
+
+		annotation SummarizationSetBy = Automatic
+
+	column pc1_urban_vru_vs_rural
+		dataType: double
+		formatString: 0.00
+		lineageTag: 6232e7f8-5b90-552c-8ef8-ad9b28d5c1f2
+		summarizeBy: none
+		sourceColumn: pc1_urban_vru_vs_rural
+
+		annotation SummarizationSetBy = Automatic
+
+	column pc2_night_weather
+		dataType: double
+		formatString: 0.00
+		lineageTag: 4c97de38-7ffc-57e6-b025-1a187b83ba2a
+		summarizeBy: none
+		sourceColumn: pc2_night_weather
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ML_BO1_Network_Archetype = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_ML_BO1_Network_Archetype = Source{[Schema="dbo",Item="ML_BO1_Network_Archetype"]}[Data]
+				in
+				    dbo_ML_BO1_Network_Archetype
+
+	annotation PBI_ResultType = Table
+

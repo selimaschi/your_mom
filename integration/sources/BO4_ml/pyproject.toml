@@ -1,0 +1,15 @@
+[project]
+name = "bo4-apriori"
+version = "0.1.0"
+description = "BO4 - Drivers and vehicles: association rules (Apriori) towards severe crashes"
+readme = "ml/README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "sqlalchemy>=2.0",
+    "pyodbc>=5.0",
+]
+
+[tool.uv]
+package = false

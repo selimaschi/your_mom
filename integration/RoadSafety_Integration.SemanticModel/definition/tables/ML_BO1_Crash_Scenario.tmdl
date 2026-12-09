@@ -1,0 +1,83 @@
+table ML_BO1_Crash_Scenario
+	lineageTag: 346aa375-c675-5052-a367-74b851000961
+
+	column collision_index
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 5bc72721-c3de-5197-8b32-c23b1c8a4a77
+		summarizeBy: none
+		sourceColumn: collision_index
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_split
+		dataType: string
+		lineageTag: 44b3bfcd-5585-5ce9-9ba6-40fe2fe69444
+		summarizeBy: none
+		sourceColumn: model_split
+
+		annotation SummarizationSetBy = Automatic
+
+	column kmodes_cluster
+		dataType: int64
+		formatString: 0
+		lineageTag: 19ee8d15-0e5c-547e-aac6-f707383ddcc8
+		summarizeBy: none
+		sourceColumn: kmodes_cluster
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_name
+		dataType: string
+		lineageTag: 042be697-efdb-58f4-824c-e0de60149fd1
+		summarizeBy: none
+		sourceColumn: scenario_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column dbscan_cluster_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 9ed62ed6-a571-566d-abcc-1c34274ec9bf
+		summarizeBy: none
+		sourceColumn: dbscan_cluster_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_dbscan_outlier
+		dataType: boolean
+		lineageTag: 99615aa3-e428-5115-ae3c-ccd9b5ad2217
+		summarizeBy: none
+		sourceColumn: is_dbscan_outlier
+
+		annotation SummarizationSetBy = Automatic
+
+	column dbscan_label
+		dataType: string
+		lineageTag: 3448f969-efe1-5a25-b642-bc53f5a44339
+		summarizeBy: none
+		sourceColumn: dbscan_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column environmental_risk_score
+		dataType: int64
+		formatString: 0
+		lineageTag: f04a5ab1-5486-5fd8-a9ef-b0ecab739bbb
+		summarizeBy: none
+		sourceColumn: environmental_risk_score
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ML_BO1_Crash_Scenario = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_ML_BO1_Crash_Scenario = Source{[Schema="dbo",Item="ML_BO1_Crash_Scenario"]}[Data]
+				in
+				    dbo_ML_BO1_Crash_Scenario
+
+	annotation PBI_ResultType = Table
+

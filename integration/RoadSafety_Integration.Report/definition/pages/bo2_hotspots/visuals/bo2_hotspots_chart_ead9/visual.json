@@ -1,0 +1,324 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "bo2_hotspots_chart_ead9",
+  "position": {
+    "x": 840,
+    "y": 148,
+    "z": 4,
+    "height": 412,
+    "width": 620,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_BO2_Hotspots"
+                    }
+                  },
+                  "Property": "hotspot_label"
+                }
+              },
+              "queryRef": "ML_BO2_Hotspots.hotspot_label",
+              "nativeQueryRef": "Hotspot",
+              "displayName": "Hotspot"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_BO2_Hotspot_Points"
+                    }
+                  },
+                  "Property": "Hotspot Area"
+                }
+              },
+              "queryRef": "ML_BO2_Hotspot_Points.Hotspot Area",
+              "nativeQueryRef": "Local authority",
+              "displayName": "Local authority"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_BO2_Hotspot_Points"
+                    }
+                  },
+                  "Property": "Hotspot KSI Shown"
+                }
+              },
+              "queryRef": "ML_BO2_Hotspot_Points.Hotspot KSI Shown",
+              "nativeQueryRef": "Serious collisions (KSI)",
+              "displayName": "Serious collisions (KSI)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_BO2_Hotspot_Points"
+                    }
+                  },
+                  "Property": "Hotspot Deaths"
+                }
+              },
+              "queryRef": "ML_BO2_Hotspot_Points.Hotspot Deaths",
+              "nativeQueryRef": "Fatal collisions",
+              "displayName": "Fatal collisions"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "ML_BO2_Hotspot_Points"
+                  }
+                },
+                "Property": "Hotspot KSI Shown"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2B1B3D'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Hotspots ranked by serious collisions (only those at or above the slider minimum)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#DED8E6'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "53c713bd120b31894cb2",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ML_BO2_Hotspots"
+              }
+            },
+            "Property": "hotspot_label"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "3aca41b24d2a2b671e88",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ML_BO2_Hotspot_Points"
+              }
+            },
+            "Property": "Hotspot Area"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "c90e0a7ba3014776f6af",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ML_BO2_Hotspot_Points"
+              }
+            },
+            "Property": "Hotspot KSI Shown"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "a0e9edb7e9ad392a8f97",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ML_BO2_Hotspot_Points"
+              }
+            },
+            "Property": "Hotspot Deaths"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

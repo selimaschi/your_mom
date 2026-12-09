@@ -1,0 +1,71 @@
+table ML_BO1_Model_Summary
+	lineageTag: 46ece427-6509-592c-a5a3-bd92b61c7214
+
+	column track
+		dataType: string
+		lineageTag: 02d68e0d-ceb1-5308-8c65-d35682c50903
+		summarizeBy: none
+		sourceColumn: track
+
+		annotation SummarizationSetBy = Automatic
+
+	column method
+		dataType: string
+		lineageTag: a4749028-0f4d-5d6e-bc1d-e107807899b8
+		summarizeBy: none
+		sourceColumn: method
+
+		annotation SummarizationSetBy = Automatic
+
+	column fit_scope
+		dataType: string
+		lineageTag: 1d76b74e-4042-5d3b-a884-ad23f4daa19d
+		summarizeBy: none
+		sourceColumn: fit_scope
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_or_units
+		dataType: int64
+		formatString: #,##0
+		lineageTag: f08e21da-2427-59af-a788-aace09b3e7df
+		summarizeBy: none
+		sourceColumn: rows_or_units
+
+		annotation SummarizationSetBy = Automatic
+
+	column primary_metric_name
+		dataType: string
+		lineageTag: 3f1ca7ae-6ab0-5517-baf9-1243a01a48f1
+		summarizeBy: none
+		sourceColumn: primary_metric_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column primary_metric_value
+		dataType: string
+		lineageTag: f22b2c88-05e6-5eae-ad46-69bdc8762a28
+		summarizeBy: none
+		sourceColumn: primary_metric_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column bo1_finding
+		dataType: string
+		lineageTag: 392a3d4a-083e-5609-ae39-39b95cc1a6dc
+		summarizeBy: none
+		sourceColumn: bo1_finding
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ML_BO1_Model_Summary = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_ML_BO1_Model_Summary = Source{[Schema="dbo",Item="ML_BO1_Model_Summary"]}[Data]
+				in
+				    dbo_ML_BO1_Model_Summary
+
+	annotation PBI_ResultType = Table
+

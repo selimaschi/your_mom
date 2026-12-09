@@ -1,0 +1,29 @@
+/// BO2 trigger: minimum number of serious collisions for a DBSCAN hotspot to be displayed. Disconnected table used by the slicer.
+table 'Min Hotspot KSI'
+	lineageTag: 701d6d36-d8ea-5b60-be41-8b06d66b4c07
+
+	/// BO2 trigger result: threshold chosen in the slicer (5 if no single value is selected).
+	measure 'Min Hotspot KSI Value' = SELECTEDVALUE('Min Hotspot KSI'[Min Hotspot KSI], 5)
+		formatString: 0
+		displayFolder: BO2
+		lineageTag: 8aee25cb-4477-55d9-9f29-99e1cc84c26e
+
+	column 'Min Hotspot KSI'
+		formatString: 0
+		lineageTag: 27f40635-f7ed-57c9-98e5-d6c357ede83f
+		summarizeBy: none
+		sourceColumn: [Min Hotspot KSI]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Min Hotspot KSI' = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(1, 50, 1), "Min Hotspot KSI", [Value])
+
+	annotation PBI_ResultType = Table
+

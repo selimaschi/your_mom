@@ -1,0 +1,92 @@
+table Dim_Driver
+	lineageTag: a1cf7f73-3c26-4291-9e31-08cff3c5d80d
+
+	column driver_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 89405a07-cc12-4856-8755-a26002c182be
+		summarizeBy: none
+		sourceColumn: driver_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column sex_of_driver
+		dataType: string
+		lineageTag: d611b42d-a283-4824-b90b-94b76a751caa
+		summarizeBy: none
+		sourceColumn: sex_of_driver
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_band_of_driver
+		dataType: string
+		lineageTag: ea66ccbe-5a06-4b52-9501-22142fa94f36
+		summarizeBy: none
+		sourceColumn: age_band_of_driver
+
+		annotation SummarizationSetBy = Automatic
+
+	column journey_purpose_of_driver
+		dataType: string
+		lineageTag: dfe81036-9249-4e83-9f1a-51044e1a095d
+		summarizeBy: none
+		sourceColumn: journey_purpose_of_driver
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_imd_decile
+		dataType: string
+		lineageTag: 16fce608-dffc-44a5-b980-34b6dfb27897
+		summarizeBy: none
+		sourceColumn: driver_imd_decile
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_distance_banding
+		dataType: string
+		lineageTag: 7eb30c4b-5d16-465b-9585-088e42054a54
+		summarizeBy: none
+		sourceColumn: driver_distance_banding
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Driver Age Group' = SWITCH(TRIM(Dim_Driver[age_band_of_driver]),"1","0-5","2","6-10","3","11-15","4","16-20","5","21-25","6","26-35","7","36-45","8","46-55","9","56-65","10","66-75","11","Over 75","Unknown")
+		lineageTag: 5851a80b-7c3b-40b2-8d07-60f1959ef538
+		summarizeBy: none
+		sortByColumn: 'Driver Age Order'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Driver Age Order' = IF(TRIM(Dim_Driver[age_band_of_driver])="-1",99,VALUE(Dim_Driver[age_band_of_driver]))
+		lineageTag: 7d9d85f5-fa9a-40fc-b06f-a42b22aabc91
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Driver Sex' = SWITCH(TRIM(Dim_Driver[sex_of_driver]),"1","Male","2","Female","Unknown")
+		lineageTag: 8d86cfcf-ac89-40b7-bc16-f99c8ec8eb3e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Trip Purpose' = SWITCH(TRIM(Dim_Driver[journey_purpose_of_driver]),"1","Work trip","2","Commute","7","Education","8","Emergency","9","Leisure / personal","Unknown")
+		lineageTag: dd7ef3ca-bf23-4592-a7cb-bb7f23759bbb
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Driver = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_Dim_Driver = Source{[Schema="dbo",Item="Dim_Driver"]}[Data]
+				in
+				    dbo_Dim_Driver
+
+	annotation PBI_ResultType = Table
+

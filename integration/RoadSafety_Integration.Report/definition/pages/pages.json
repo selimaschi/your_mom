@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "bo1_home",
+    "bo1_overview",
+    "bo1_when",
+    "bo1_conditions",
+    "bo1_who",
+    "bo2_home",
+    "bo2_where",
+    "bo2_deprivation",
+    "bo2_risk_score",
+    "bo2_urban_rural",
+    "bo2_neighbourhoods",
+    "bo2_hotspots",
+    "d66c36003fd4631f8d08",
+    "ceca8b404718b866ce72",
+    "c9e43515c0a1256dcf75",
+    "4416ee9c3d56e60cf0bc",
+    "0e3fc6f4c4464489",
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5",
+    "bo5_home",
+    "tt_profile",
+    "tt_urbanrural"
+  ],
+  "activePageName": "p4"
+}

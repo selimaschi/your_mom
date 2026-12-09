@@ -1,0 +1,4 @@
+track	method	fit_scope	rows_or_units	primary_metric_name	primary_metric_value	bo1_finding
+Track A: Network PCA + K-Means + CAH	PCA (4 Axes) + K-Means (K=2) + Ward CAH (K=2)	2021-2025 (206 Authorities >= 50 crashes)	206	PCA Var / KM Sil / ARI	84.6% / 0.275 / ARI 0.495	Separates Urban Commuter & VRU (lower severity, ~65% VRU KSI) from Rural Wet-Road & Senior (+10 pp severity)
+Track B1: Named Crash Scenarios	K-Modes (Huang init, K=3)	2021-2025 fit (30k) -> Scored 2020-2025	583818	Hamming Silhouette	0.1072	3 archetypes: Weekday Daytime Dry-Road, Evening-Peak Friday Commute, Nighttime Lit-Road Autumn
+Track B2: Non-Spatial Density & Outliers	Weighted DBSCAN (eps=1.363, No GPS)	2021-2025 core + 2020 out-of-sample	605000	Silhouette / Noise %	0.227 / 0.39% (2020: 0.37%)	Isolates 12 intensity regimes + rare extreme multi-hazard crashes (~2x env_risk_score)

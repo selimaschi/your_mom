@@ -1,0 +1,308 @@
+/// ML output of BO4 (bo4_apriori.py): Apriori association rules antecedent -> severity = KSI. Rebuilt by the script, refreshed by Power BI.
+table ML_BO4_Rules
+	lineageTag: aa3841be-7b19-427d-9cbf-4c2f130ca86b
+
+	/// TRIGGER (page 5). Minimum lift chosen in the slicer; 1.5 if no single value is selected.
+	measure 'Lift Threshold Value' = SELECTEDVALUE('Lift Threshold'[Lift Threshold], 1.5)
+		formatString: 0.00"x"
+		lineageTag: 6f747ee2-6961-4e70-a65c-2a9100b57a16
+
+	/// Lift of the rule, only when it reaches the chosen lift threshold (rows below it disappear from the visuals).
+	measure 'Rule Lift' = VAR l = MAX(ML_BO4_Rules[lift]) RETURN IF(NOT ISBLANK(l) && l >= [Lift Threshold Value], l)
+		formatString: 0.00"x"
+		lineageTag: 149b6174-16d5-4198-bc35-1c50f2d13962
+
+	/// Confidence of the rule = severity rate of the combination (KSI vehicles / vehicles with the combination).
+	measure 'Rule Confidence' = IF(NOT ISBLANK([Rule Lift]), MAX(ML_BO4_Rules[confidence]))
+		formatString: 0.0%
+		lineageTag: 7a9f5606-ac4e-466e-b1b1-6352f32d48e5
+
+	/// Support of the rule = KSI vehicles with the combination / all vehicles.
+	measure 'Rule Support' = IF(NOT ISBLANK([Rule Lift]), MAX(ML_BO4_Rules[support]))
+		formatString: 0.00%
+		lineageTag: 6900a43b-f306-496e-abb0-41c33e488594
+
+	/// Vehicles that match the combination.
+	measure 'Rule Vehicles' = IF(NOT ISBLANK([Rule Lift]), MAX(ML_BO4_Rules[n_vehicles]))
+		formatString: #,0
+		lineageTag: de49d9cc-1935-4a1e-93eb-d631252b9915
+
+	/// Vehicles that match the combination and were in a fatal or serious crash.
+	measure 'Rule KSI Vehicles' = IF(NOT ISBLANK([Rule Lift]), MAX(ML_BO4_Rules[n_ksi]))
+		formatString: #,0
+		lineageTag: bc98c57b-e911-4e6c-9ee8-2cf246ffbfb2
+
+	/// Rules written by bo4_apriori.py for the current slicer selection.
+	measure 'Rules Mined' = COUNTROWS(ML_BO4_Rules)
+		formatString: #,0
+		lineageTag: 858b930c-9f77-40d7-a936-671d1883042a
+
+	/// TRIGGER RESULT. Number of association rules whose lift reaches the chosen threshold.
+	measure 'Rules Above Lift Threshold' = VAR thr = [Lift Threshold Value] RETURN COUNTROWS(FILTER(ML_BO4_Rules, ML_BO4_Rules[lift] >= thr)) + 0
+		formatString: #,0
+		lineageTag: 7de57993-4dbd-4e73-8ea9-83a960b8d0bf
+
+	/// Highest lift among the rules above the threshold.
+	measure 'Top Rule Lift' = VAR thr = [Lift Threshold Value] RETURN MAXX(FILTER(ML_BO4_Rules, ML_BO4_Rules[lift] >= thr), ML_BO4_Rules[lift])
+		formatString: 0.00"x"
+		lineageTag: b1aed39f-1a66-4472-8650-00bd15d26ec7
+
+	/// Highest severity rate (confidence) among the rules above the threshold.
+	measure 'Top Rule Confidence' = VAR thr = [Lift Threshold Value] RETURN MAXX(FILTER(ML_BO4_Rules, ML_BO4_Rules[lift] >= thr), ML_BO4_Rules[confidence])
+		formatString: 0.0%
+		lineageTag: 22ab4cb5-04d2-49e1-b19c-0c5f0881f5e5
+
+	/// Overall severity rate of the data the rules were mined on (KSI vehicles / all vehicles).
+	measure 'Mined Baseline Severity Rate' = MAX(ML_BO4_Rules[baseline_severity_rate])
+		formatString: 0.0%
+		lineageTag: be701226-3dd0-4cf8-9d79-3c7f5ab65db8
+
+	/// Combination with the highest lift.
+	measure 'Insight Rule Top Lift' = VAR thr = [Lift Threshold Value] VAR t = TOPN(1, FILTER(ML_BO4_Rules, ML_BO4_Rules[lift] >= thr), ML_BO4_Rules[lift], DESC) RETURN IF(ISEMPTY(t), "n/a", MAXX(t, ML_BO4_Rules[rule_label]) & " - " & FORMAT(MAXX(t, ML_BO4_Rules[lift]), "0.00") & "x")
+		lineageTag: 124ef266-a8e1-4909-aaf4-c55b4a984e72
+
+	/// Combination with the highest severity rate.
+	measure 'Insight Rule Top Confidence' = VAR thr = [Lift Threshold Value] VAR t = TOPN(1, FILTER(ML_BO4_Rules, ML_BO4_Rules[lift] >= thr), ML_BO4_Rules[confidence], DESC) RETURN IF(ISEMPTY(t), "n/a", MAXX(t, ML_BO4_Rules[rule_label]) & " - " & FORMAT(MAXX(t, ML_BO4_Rules[confidence]), "0.0%"))
+		lineageTag: 4af78f21-bedf-4222-afea-19dfbee8e302
+
+	/// Combination that accounts for the most fatal or serious vehicles.
+	measure 'Insight Rule Largest Volume' = VAR thr = [Lift Threshold Value] VAR t = TOPN(1, FILTER(ML_BO4_Rules, ML_BO4_Rules[lift] >= thr), ML_BO4_Rules[n_ksi], DESC) RETURN IF(ISEMPTY(t), "n/a", MAXX(t, ML_BO4_Rules[rule_label]) & " - " & FORMAT(MAXX(t, ML_BO4_Rules[n_ksi]), "#,0") & " KSI vehicles")
+		lineageTag: ff51c4af-9967-49a1-bd8a-9fefea4bd017
+
+	/// Dynamic key takeaways for page 5 (High-risk combinations). Reacts to the lift trigger and the slicers.
+	measure 'Narrative Rules' = VAR thr = [Lift Threshold Value] VAR kept = FILTER(ML_BO4_Rules, ML_BO4_Rules[lift] >= thr) VAR t = TOPN(1, kept, ML_BO4_Rules[lift], DESC) VAR nk = COUNTROWS(kept) VAR base = MAX(ML_BO4_Rules[baseline_severity_rate]) RETURN IF(ISEMPTY(t), "No combination reaches a lift of " & FORMAT(thr, "0.00") & "x for the current selection.", "• Top: " & MAXX(t, ML_BO4_Rules[rule_label]) & " - " & FORMAT(MAXX(t, ML_BO4_Rules[confidence]), "0.0%") & " severe vs " & FORMAT(base, "0.0%") & " overall (lift " & FORMAT(MAXX(t, ML_BO4_Rules[lift]), "0.00") & "x, " & FORMAT(MAXX(t, ML_BO4_Rules[n_vehicles]), "#,0") & " vehicles)." & UNICHAR(10) & "• " & nk & " of " & COUNTROWS(ML_BO4_Rules) & " mined rules reach " & FORMAT(thr, "0.00") & "x." & UNICHAR(10) & "• Action: licensing rules, campaigns and risk pricing for these profiles.")
+		lineageTag: d8ce6119-e300-4b3f-971f-75db9db8c584
+
+	column rule_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0768008b-533e-48ec-8e79-524c18106a85
+		summarizeBy: none
+		sourceColumn: rule_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column rule_label
+		dataType: string
+		lineageTag: a6c8654c-e1b7-4696-8e1f-33a185cc3db7
+		summarizeBy: none
+		sourceColumn: rule_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_group
+		dataType: string
+		lineageTag: 105e5450-9ca9-40b0-aa05-d07fc2f0a733
+		summarizeBy: none
+		sourceColumn: age_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_group
+		dataType: string
+		lineageTag: b987e62f-af7d-4083-9288-0b79dda01c70
+		summarizeBy: none
+		sourceColumn: vehicle_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column area_type
+		dataType: string
+		lineageTag: 0afae3fc-d00b-4a1a-a8af-9d63ebf7373f
+		summarizeBy: none
+		sourceColumn: area_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_sex
+		dataType: string
+		lineageTag: 60b672b0-8779-4642-bd07-2068d47d47e9
+		summarizeBy: none
+		sourceColumn: driver_sex
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_of_day
+		dataType: string
+		lineageTag: a2ac141b-4892-4310-915c-c426cc61c18e
+		summarizeBy: none
+		sourceColumn: time_of_day
+
+		annotation SummarizationSetBy = Automatic
+
+	column manoeuvre
+		dataType: string
+		lineageTag: f970d394-8475-400c-8cdb-f4d823c10e16
+		summarizeBy: none
+		sourceColumn: manoeuvre
+
+		annotation SummarizationSetBy = Automatic
+
+	column lighting
+		dataType: string
+		lineageTag: 6d5e2bdd-3fe5-4103-9e60-498978da378f
+		summarizeBy: none
+		sourceColumn: lighting
+
+		annotation SummarizationSetBy = Automatic
+
+	column weather
+		dataType: string
+		lineageTag: 6879123d-4f82-42e4-acbf-194ff2cedf57
+		summarizeBy: none
+		sourceColumn: weather
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_type
+		dataType: string
+		lineageTag: c6102b0a-bf8d-426d-80bc-cda38282b9da
+		summarizeBy: none
+		sourceColumn: vehicle_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column antecedent
+		dataType: string
+		lineageTag: 28a9b82e-5893-46ed-b718-20ec8450dc80
+		summarizeBy: none
+		sourceColumn: antecedent
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_items
+		dataType: int64
+		formatString: 0
+		lineageTag: 752220af-0b8b-498a-9f1b-0072a811c4d2
+		summarizeBy: none
+		sourceColumn: n_items
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_vehicles
+		dataType: int64
+		formatString: 0
+		lineageTag: cc053047-2f55-4d18-8dcc-290c35afc282
+		summarizeBy: none
+		sourceColumn: n_vehicles
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_ksi
+		dataType: int64
+		formatString: 0
+		lineageTag: 84c5af21-f339-4a0b-bfb8-5cb92cc06a77
+		summarizeBy: none
+		sourceColumn: n_ksi
+
+		annotation SummarizationSetBy = Automatic
+
+	column support
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 305fc342-18dd-4da4-8337-0478f066f930
+		summarizeBy: none
+		sourceColumn: support
+
+		annotation SummarizationSetBy = Automatic
+
+	column confidence
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 8bec10c5-8872-4682-af1d-3999d428a940
+		summarizeBy: none
+		sourceColumn: confidence
+
+		annotation SummarizationSetBy = Automatic
+
+	column lift
+		dataType: double
+		formatString: 0.00
+		lineageTag: 4c57a5e8-a16d-4c2b-992d-8dda930b9971
+		summarizeBy: none
+		sourceColumn: lift
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 21889337-a835-452b-8c7f-0ee58e52cd4c
+		summarizeBy: none
+		sourceColumn: severity_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column baseline_severity_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 21f573df-683c-4c1c-99dc-468ba488b493
+		summarizeBy: none
+		sourceColumn: baseline_severity_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column rank_by_lift
+		dataType: int64
+		formatString: 0
+		lineageTag: f2e77884-dc08-4bd0-8b93-29b1f0e3cee0
+		summarizeBy: none
+		sourceColumn: rank_by_lift
+
+		annotation SummarizationSetBy = Automatic
+
+	column rank_by_confidence
+		dataType: int64
+		formatString: 0
+		lineageTag: b1373da5-0ff4-44b7-a2e0-f477052dffca
+		summarizeBy: none
+		sourceColumn: rank_by_confidence
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_total_vehicles
+		dataType: int64
+		formatString: 0
+		lineageTag: 7eeff33c-89fd-4969-b226-8edfe3129b06
+		summarizeBy: none
+		sourceColumn: n_total_vehicles
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_total_ksi
+		dataType: int64
+		formatString: 0
+		lineageTag: b20f634a-4eaf-4e2e-9cfb-91e8007ccbff
+		summarizeBy: none
+		sourceColumn: n_total_ksi
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9c2f522e-c9a7-4206-9b7f-d0540f501b9a
+		summarizeBy: none
+		sourceColumn: run_timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_params
+		dataType: string
+		lineageTag: 2ae49a73-3e01-43f3-bb4d-75764fd96b28
+		summarizeBy: none
+		sourceColumn: run_params
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ML_BO4_Rules = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_ML_BO4_Rules = Source{[Schema="dbo",Item="ML_BO4_Rules"]}[Data]
+				in
+				    dbo_ML_BO4_Rules
+
+	annotation PBI_ResultType = Table
+

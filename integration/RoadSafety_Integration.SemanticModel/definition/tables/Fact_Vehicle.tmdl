@@ -1,0 +1,399 @@
+table Fact_Vehicle
+	lineageTag: 1640f636-f5a9-476e-8d31-724163e77dbd
+
+	measure Vehicles = SUM(Fact_Vehicle[vehicle_count])
+		formatString: #,0
+		lineageTag: 9c0d013a-20d2-43a0-ba11-8c105b8b53d0
+
+	/// Vehicles involved in a crash with a fatal or serious injury (severity code 1 or 2).
+	measure 'Serious Vehicles' = CALCULATE([Vehicles], Dim_Severity[severity_code] IN {"1","2"})
+		formatString: #,0
+		lineageTag: 45aab843-5754-4686-bde0-f3c9fbe8d8a0
+
+	/// Vehicles involved in a crash with a fatal injury (severity code 1).
+	measure 'Fatal Vehicles' = CALCULATE([Vehicles], Dim_Severity[severity_code] = "1")
+		formatString: #,0
+		lineageTag: 165ade7e-0a0e-456f-a829-72089ab702f6
+
+	/// Share of vehicles involved in a fatal or serious crash.
+	measure 'Severity Rate' = DIVIDE([Serious Vehicles], [Vehicles])
+		formatString: 0.0%
+		lineageTag: 1391cd2b-3f06-48cc-b212-4df37923dce9
+
+	measure 'Fatal Rate' = DIVIDE([Fatal Vehicles], [Vehicles])
+		formatString: 0.00%
+		lineageTag: 8710385f-faef-4bf8-8337-1ac5fd3cb395
+
+	/// Severity rate with all driver, vehicle, condition, road, maneuver and impact filters removed (Year and Area slicers still apply).
+	measure 'Overall Severity Rate' = CALCULATE([Severity Rate], REMOVEFILTERS(Dim_Driver), REMOVEFILTERS(Dim_Vehicle), REMOVEFILTERS(Dim_Conditions), REMOVEFILTERS(Dim_Road), REMOVEFILTERS(Dim_Manoeuvre), REMOVEFILTERS(Dim_Impact))
+		formatString: 0.0%
+		lineageTag: d529601c-e97a-45bd-83dd-dfbca7993bcf
+
+	/// 1.00 = overall average. 1.50 = 50% more severe than average.
+	measure 'Risk Index' = DIVIDE([Severity Rate], [Overall Severity Rate])
+		formatString: 0.00
+		lineageTag: ba2eaa90-febb-4a43-9461-9a38ad660aab
+
+	/// Severity rate hidden when fewer than 30 vehicles (small-sample protection).
+	measure 'Severity Rate Min30' = IF([Vehicles] >= 30, [Severity Rate])
+		formatString: 0.0%
+		lineageTag: 60feaab4-b0ae-46ea-8a80-a63c7f6977ad
+
+	measure 'Share of Vehicles' = DIVIDE([Vehicles], CALCULATE([Vehicles], REMOVEFILTERS(Dim_Driver), REMOVEFILTERS(Dim_Vehicle), REMOVEFILTERS(Dim_Conditions), REMOVEFILTERS(Dim_Road), REMOVEFILTERS(Dim_Manoeuvre), REMOVEFILTERS(Dim_Impact)))
+		formatString: 0.0%
+		lineageTag: 81505c52-093c-4af2-a41f-1df2e182aa3b
+
+	measure 'Share of Serious Vehicles' = DIVIDE([Serious Vehicles], CALCULATE([Serious Vehicles], REMOVEFILTERS(Dim_Driver), REMOVEFILTERS(Dim_Vehicle), REMOVEFILTERS(Dim_Conditions), REMOVEFILTERS(Dim_Road), REMOVEFILTERS(Dim_Manoeuvre), REMOVEFILTERS(Dim_Impact)))
+		formatString: 0.0%
+		lineageTag: 4be34e3a-2bfd-49c1-b5f7-96764ac52b63
+
+	measure 'Avg Vehicle Age' = CALCULATE(AVERAGE(Fact_Vehicle[age_of_vehicle]), Fact_Vehicle[age_of_vehicle] >= 0)
+		formatString: 0.0
+		lineageTag: 321b18ce-c6c0-4732-8fc8-f89624f69b59
+
+	measure 'Avg Driver Age' = CALCULATE(AVERAGE(Fact_Vehicle[age_of_driver]), Fact_Vehicle[age_of_driver] >= 0)
+		formatString: 0.0
+		lineageTag: 3438e3f9-343f-4389-8cfc-e54b2be7efc2
+
+	/// Bar colour: red when above the overall severity rate.
+	measure 'Severity Color' = IF([Severity Rate] > [Overall Severity Rate], "#FF6B4A", "#9A92A8")
+		isHidden
+		lineageTag: 634001ed-44e2-45e7-b8a0-3a8b3db159bd
+
+	measure 'Insight Most Involved Age Group' = VAR t = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Driver[Driver Age Group]), "N", [Vehicles]), TRUE() && Dim_Driver[Driver Age Group] <> "Unknown"), [N], DESC) RETURN IF(ISEMPTY(t), "n/a", MAXX(t, Dim_Driver[Driver Age Group]) & " - " & FORMAT(MAXX(t, [N]), "#,0") & " vehicles")
+		isHidden
+		lineageTag: 859dee49-8b98-4058-914d-d03b9eec29e3
+
+	measure 'Insight Most Severe Age Group' = VAR t = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Driver[Driver Age Group]), "SevRate", [Severity Rate], "N", [Vehicles]), [N] >= 100 && Dim_Driver[Driver Age Group] <> "Unknown"), [SevRate], DESC) RETURN IF(ISEMPTY(t), "n/a", MAXX(t, Dim_Driver[Driver Age Group]) & " - " & FORMAT(MAXX(t, [SevRate]), "0.0%"))
+		isHidden
+		lineageTag: 1ee6368d-b9b6-47de-8125-237c5d13a80b
+
+	measure 'Insight Male Share' = FORMAT(DIVIDE(CALCULATE([Vehicles], Dim_Driver[Driver Sex] = "Male"), [Vehicles]), "0.0%") & " of vehicles"
+		isHidden
+		lineageTag: dccbd83d-dfed-4583-a1a3-3dc111f9dbc7
+
+	measure 'Insight Most Involved Vehicle Type' = VAR t = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Vehicle[Vehicle Type]), "N", [Vehicles]), TRUE() && Dim_Vehicle[Vehicle Type] <> "Unknown"), [N], DESC) RETURN IF(ISEMPTY(t), "n/a", MAXX(t, Dim_Vehicle[Vehicle Type]) & " - " & FORMAT(MAXX(t, [N]), "#,0") & " vehicles")
+		isHidden
+		lineageTag: 97ab5902-68df-48ab-8641-6c1698b15a61
+
+	measure 'Insight Most Severe Vehicle Type' = VAR t = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Vehicle[Vehicle Type]), "SevRate", [Severity Rate], "N", [Vehicles]), [N] >= 100 && Dim_Vehicle[Vehicle Type] <> "Unknown"), [SevRate], DESC) RETURN IF(ISEMPTY(t), "n/a", MAXX(t, Dim_Vehicle[Vehicle Type]) & " - " & FORMAT(MAXX(t, [SevRate]), "0.0%"))
+		isHidden
+		lineageTag: 01606ecc-e8c5-4650-9120-a521a510a7f2
+
+	measure 'Insight Most Common Impact Point' = VAR t = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Impact[Impact Point]), "N", [Vehicles]), TRUE() && Dim_Impact[Impact Point] <> "Unknown" && Dim_Impact[Impact Point] <> "No impact"), [N], DESC) RETURN IF(ISEMPTY(t), "n/a", MAXX(t, Dim_Impact[Impact Point]) & " - " & FORMAT(MAXX(t, [N]), "#,0") & " vehicles")
+		isHidden
+		lineageTag: 2f3922cf-6e52-4915-9a9a-fa4579bccd72
+
+	measure 'Insight Highest Risk Segment' = VAR t = TOPN(1, FILTER(ADDCOLUMNS(CROSSJOIN(VALUES(Dim_Vehicle[Vehicle Group]), VALUES(Dim_Driver[Driver Age Group])), "SevRate", [Severity Rate], "N", [Vehicles]), [N] >= 100 && Dim_Driver[Driver Age Group] <> "Unknown"), [SevRate], DESC) RETURN IF(ISEMPTY(t), "n/a", MAXX(t, Dim_Vehicle[Vehicle Group]) & ", age " & MAXX(t, Dim_Driver[Driver Age Group]) & " - " & FORMAT(MAXX(t, [SevRate]), "0.0%"))
+		isHidden
+		lineageTag: 2adefc29-117b-4faf-b147-7fba43521099
+
+	measure 'Insight Most Severe Lighting' = VAR t = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Conditions[Lighting]), "SevRate", [Severity Rate], "N", [Vehicles]), [N] >= 100 && Dim_Conditions[Lighting] <> "Unknown"), [SevRate], DESC) RETURN IF(ISEMPTY(t), "n/a", MAXX(t, Dim_Conditions[Lighting]) & " - " & FORMAT(MAXX(t, [SevRate]), "0.0%"))
+		isHidden
+		lineageTag: 31021aee-41b2-4108-ac45-390096bcf2cb
+
+	measure 'Insight Most Severe Weather' = VAR t = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Conditions[Weather]), "SevRate", [Severity Rate], "N", [Vehicles]), [N] >= 100 && Dim_Conditions[Weather] <> "Unknown"), [SevRate], DESC) RETURN IF(ISEMPTY(t), "n/a", MAXX(t, Dim_Conditions[Weather]) & " - " & FORMAT(MAXX(t, [SevRate]), "0.0%"))
+		isHidden
+		lineageTag: 20dd30ba-4a44-4c17-a4f2-94b3fd5bc980
+
+	measure 'Insight Most Severe Speed Limit' = VAR t = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Road[Speed Limit]), "SevRate", [Severity Rate], "N", [Vehicles]), [N] >= 100 && Dim_Road[Speed Limit] <> "Unknown"), [SevRate], DESC) RETURN IF(ISEMPTY(t), "n/a", MAXX(t, Dim_Road[Speed Limit]) & " - " & FORMAT(MAXX(t, [SevRate]), "0.0%"))
+		isHidden
+		lineageTag: 0a09b492-4ca1-4c87-b4f5-e5d4ce3c14bb
+
+	measure 'Insight Most Severe Maneuver' = VAR t = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Manoeuvre[Maneuver]), "SevRate", [Severity Rate], "N", [Vehicles]), [N] >= 100 && Dim_Manoeuvre[Maneuver] <> "Unknown"), [SevRate], DESC) RETURN IF(ISEMPTY(t), "n/a", MAXX(t, Dim_Manoeuvre[Maneuver]) & " - " & FORMAT(MAXX(t, [SevRate]), "0.0%"))
+		isHidden
+		lineageTag: 3ddbbfb9-e022-4f0a-8289-3dc7d1afd3b9
+
+	/// Change in fatal + serious (KSI) vehicles: latest year in the current selection versus the year before.
+	measure 'KSI Year-over-Year Change' = VAR y = MAX(Dim_Date[year]) VAR cur = CALCULATE([Serious Vehicles], Dim_Date[year] = y) VAR prev = CALCULATE([Serious Vehicles], Dim_Date[year] = y - 1) RETURN IF(prev > 0, FORMAT(DIVIDE(cur - prev, prev), "+0.0%;-0.0%;0.0%"), "n/a")
+		lineageTag: 3d0f6a58-6a43-4d0c-9a8e-2f6f4f1b7c11
+
+	/// Severity rate on urban roads.
+	measure 'Urban Severity Rate' = CALCULATE([Severity Rate], Dim_Location[Area Type] = "Urban")
+		formatString: 0.0%
+		lineageTag: e98e64ac-52c8-4c1d-af5a-8f19b931a8a4
+
+	/// Severity rate on rural roads.
+	measure 'Rural Severity Rate' = CALCULATE([Severity Rate], Dim_Location[Area Type] = "Rural")
+		formatString: 0.0%
+		lineageTag: 4e20b285-84d1-46fe-92cc-f4255de72bb1
+
+	/// Impact point with the highest severity rate (minimum 100 vehicles).
+	measure 'Insight Most Severe Impact Point' = VAR t = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Impact[Impact Point]), "SevRate", [Severity Rate], "N", [Vehicles]), [N] >= 100 && Dim_Impact[Impact Point] <> "Unknown" && Dim_Impact[Impact Point] <> "No impact"), [SevRate], DESC) RETURN IF(ISEMPTY(t), "n/a", MAXX(t, Dim_Impact[Impact Point]) & " - " & FORMAT(MAXX(t, [SevRate]), "0.0%"))
+		formatString: 0
+		lineageTag: 77e23cbb-5b5d-4407-a17b-671881ecb744
+
+	/// Share of vehicles driven by 16-25 year olds (known driver ages only).
+	measure 'Young Driver Share' = DIVIDE(CALCULATE([Vehicles], Dim_Driver[Driver Age Group] IN {"16-20","21-25"}), CALCULATE([Vehicles], Dim_Driver[Driver Age Group] <> "Unknown"))
+		formatString: 0.0%
+		lineageTag: 99d1e351-8117-4560-8637-33f24e414339
+
+	/// Share of vehicles driven by people over 65 (known driver ages only).
+	measure 'Senior Driver Share' = DIVIDE(CALCULATE([Vehicles], Dim_Driver[Driver Age Group] IN {"66-75","Over 75"}), CALCULATE([Vehicles], Dim_Driver[Driver Age Group] <> "Unknown"))
+		formatString: 0.0%
+		lineageTag: cf4afac7-9864-47aa-9629-5a2f02223f1f
+
+	/// Share of vehicles driven by men (known driver sex only).
+	measure 'Male Driver Share' = DIVIDE(CALCULATE([Vehicles], Dim_Driver[Driver Sex] = "Male"), CALCULATE([Vehicles], Dim_Driver[Driver Sex] <> "Unknown"))
+		formatString: 0.0%
+		lineageTag: 938bfbbd-ef6c-45ae-8288-adf914e5121a
+
+	measure 'Car Share' = DIVIDE(CALCULATE([Vehicles], Dim_Vehicle[Vehicle Group] = "Car"), [Vehicles])
+		formatString: 0.0%
+		lineageTag: 8ea6103a-9a34-480b-a758-de13b3c66cfc
+
+	measure 'Motorcycle Share' = DIVIDE(CALCULATE([Vehicles], Dim_Vehicle[Vehicle Group] = "Motorcycle"), [Vehicles])
+		formatString: 0.0%
+		lineageTag: bcd4084b-8e78-462d-8341-205b220ef768
+
+	measure 'Bicycle Share' = DIVIDE(CALCULATE([Vehicles], Dim_Vehicle[Vehicle Group] = "Bicycle"), [Vehicles])
+		formatString: 0.0%
+		lineageTag: 0bd349b2-cb38-41ba-8ace-3ded2fbe0520
+
+	/// Share of vehicles aged 11 years or more (known vehicle ages only).
+	measure 'Old Vehicle Share' = DIVIDE(CALCULATE([Vehicles], Fact_Vehicle[Vehicle Age Group] IN {"11-15 years","16+ years"}), CALCULATE([Vehicles], Fact_Vehicle[Vehicle Age Group] <> "Unknown"))
+		formatString: 0.0%
+		lineageTag: bf35ef7d-c0ce-4ac0-8562-c38adfa0c651
+
+	/// Rural minus urban severity rate, in percentage points.
+	measure 'Rural Urban Gap' = VAR u = [Urban Severity Rate] VAR r = [Rural Severity Rate] RETURN IF(ISBLANK(u) || ISBLANK(r), "n/a", FORMAT((r - u) * 100, "+0.0;-0.0;0.0") & " pp")
+		lineageTag: 226460b6-1288-4e51-9f50-1a233c8cc08d
+
+	/// Share of vehicles that skidded, jackknifed or overturned.
+	measure 'Skid Overturn Share' = DIVIDE(CALCULATE([Vehicles], Dim_Impact[Skidding / Overturning] IN {"Skidded","Jackknifed","Skidded and overturned","Jackknifed and overturned","Overturned"}), CALCULATE([Vehicles], Dim_Impact[Skidding / Overturning] <> "Unknown"))
+		formatString: 0.0%
+		lineageTag: 79e90cba-5c48-4ef1-abff-39cb764dff8d
+
+	/// TRIGGER. Severity-rate threshold chosen in the slicer. If no single value is selected, the overall severity rate (average) is used.
+	measure 'Risk Threshold Value' = SELECTEDVALUE('Risk Threshold'[Risk Threshold], [Overall Severity Rate])
+		formatString: 0.0%
+		lineageTag: f051415e-d50a-43db-b5d7-16a93a50f9ba
+
+	/// Severity rate, only when it is above the chosen threshold (red series).
+	measure 'Severity Above Threshold' = VAR s = [Severity Rate] RETURN IF(NOT ISBLANK(s) && s > [Risk Threshold Value], s)
+		formatString: 0.0%
+		lineageTag: dee9aa2e-7f85-419a-bfa8-356e8876940f
+
+	/// Severity rate, only when it is at or below the chosen threshold (grey series).
+	measure 'Severity Within Threshold' = VAR s = [Severity Rate] RETURN IF(NOT ISBLANK(s) && s <= [Risk Threshold Value], s)
+		formatString: 0.0%
+		lineageTag: 7f79d4de-5f15-4c87-ad5a-08576da6cfeb
+
+	/// Vehicle group x driver age profiles with at least 30 vehicles.
+	measure 'Profiles Assessed' = COUNTROWS(FILTER(ADDCOLUMNS(CROSSJOIN(VALUES(Dim_Vehicle[Vehicle Group]), VALUES(Dim_Driver[Driver Age Group])), "N", [Vehicles]), [N] >= 30 && Dim_Driver[Driver Age Group] <> "Unknown")) + 0
+		formatString: 0
+		lineageTag: 6e08c203-2a61-4def-907a-a247f3d51a87
+
+	/// TRIGGER RESULT. Number of vehicle group x driver age profiles above the threshold.
+	measure 'Profiles Above Threshold' = VAR thr = [Risk Threshold Value] RETURN COUNTROWS(FILTER(ADDCOLUMNS(CROSSJOIN(VALUES(Dim_Vehicle[Vehicle Group]), VALUES(Dim_Driver[Driver Age Group])), "N", [Vehicles], "S", [Severity Rate]), [N] >= 30 && [S] > thr && Dim_Driver[Driver Age Group] <> "Unknown")) + 0
+		formatString: 0
+		lineageTag: 631e6c95-016c-43ef-822a-687d459b0310
+
+	measure 'Vehicle Types Assessed' = COUNTROWS(FILTER(ADDCOLUMNS(VALUES(Dim_Vehicle[Vehicle Type]), "N", [Vehicles]), [N] >= 100 && Dim_Vehicle[Vehicle Type] <> "Unknown")) + 0
+		formatString: 0
+		isHidden
+		lineageTag: 0cdee593-f35d-4889-8495-24d5abdfb74c
+
+	measure 'Vehicle Types Above Threshold' = VAR thr = [Risk Threshold Value] RETURN COUNTROWS(FILTER(ADDCOLUMNS(VALUES(Dim_Vehicle[Vehicle Type]), "N", [Vehicles], "S", [Severity Rate]), [N] >= 100 && [S] > thr && Dim_Vehicle[Vehicle Type] <> "Unknown")) + 0
+		formatString: 0
+		isHidden
+		lineageTag: c4871aab-9464-4292-a74e-7bdf7ce9dba1
+
+	/// Dynamic key takeaways for page 1 (Driver Profile).
+	measure 'Narrative Driver Profile' = VAR tv = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Driver[Driver Age Group]), "M", [Vehicles], "N", [Vehicles]), [N] > 0 && Dim_Driver[Driver Age Group] <> "Unknown"), [M], DESC) VAR ts = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Driver[Driver Age Group]), "M", [Severity Rate], "N", [Vehicles]), [N] >= 100 && Dim_Driver[Driver Age Group] <> "Unknown"), [M], DESC) VAR known = CALCULATE([Vehicles], Dim_Driver[Driver Age Group] <> "Unknown") VAR nameV = MAXX(tv, Dim_Driver[Driver Age Group]) VAR nV = MAXX(tv, [M]) VAR nameS = MAXX(ts, Dim_Driver[Driver Age Group]) VAR rS = MAXX(ts, [M]) VAR ov = [Overall Severity Rate] VAR rec = SWITCH(TRUE(), nameS IN {"66-75","Over 75"}, "authorities: fitness-to-drive checks and awareness campaigns for older drivers; insurers: age-based loading from 66.", nameS IN {"0-5","6-10","11-15","16-20","21-25"}, "authorities: graduated licensing and young-rider campaigns; insurers: novice-driver loading.", "authorities: target campaigns at this age band; insurers: price by age band and vehicle type.") RETURN IF(ISEMPTY(tv) || ISEMPTY(ts), "No driver data for the current selection.", "• Volume: drivers aged " & nameV & " are involved most often (" & FORMAT(nV, "#,0") & " vehicles, " & FORMAT(DIVIDE(nV, known), "0.0%") & " of known ages)." & UNICHAR(10) & "• Severity: drivers aged " & nameS & " have the highest severity rate (" & FORMAT(rS, "0.0%") & " vs " & FORMAT(ov, "0.0%") & " overall, " & FORMAT(DIVIDE(rS, ov), "0.00") & "x)." & UNICHAR(10) & "• Action: " & rec)
+		lineageTag: 6404db2c-c5f6-410c-9f29-07ac5a5f62c5
+
+	/// Dynamic key takeaways for page 2 (Vehicle Profile).
+	measure 'Narrative Vehicle Profile' = VAR tvt = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Vehicle[Vehicle Type]), "M", [Vehicles], "N", [Vehicles]), [N] > 0 && Dim_Vehicle[Vehicle Type] <> "Unknown"), [M], DESC) VAR tst = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Vehicle[Vehicle Type]), "M", [Severity Rate], "N", [Vehicles]), [N] >= 100 && Dim_Vehicle[Vehicle Type] <> "Unknown"), [M], DESC) VAR nameV = MAXX(tvt, Dim_Vehicle[Vehicle Type]) VAR nV = MAXX(tvt, [M]) VAR nameS = MAXX(tst, Dim_Vehicle[Vehicle Type]) VAR rS = MAXX(tst, [M]) VAR ov = [Overall Severity Rate] VAR r16 = CALCULATE([Severity Rate], Fact_Vehicle[Vehicle Age Group] = "16+ years") VAR r02 = CALCULATE([Severity Rate], Fact_Vehicle[Vehicle Age Group] = "0-2 years") VAR ageTxt = IF(ISBLANK(r16) || ISBLANK(r02), "vehicle age cannot be compared for this selection.", "vehicles aged 16+ years reach " & FORMAT(r16, "0.0%") & " severity vs " & FORMAT(r02, "0.0%") & " for 0-2 years" & IF(r16 > r02, " - older vehicles are riskier: inspection and renewal incentives.", " - vehicle age is not the main driver here.")) RETURN IF(ISEMPTY(tvt) || ISEMPTY(tst), "No vehicle data for the current selection.", "• Exposure: " & nameV & " is the most involved vehicle type (" & FORMAT(DIVIDE(nV, [Vehicles]), "0.0%") & " of " & FORMAT([Vehicles], "#,0") & " vehicles)." & UNICHAR(10) & "• Severity: " & nameS & " is the most severe type (" & FORMAT(rS, "0.0%") & " vs " & FORMAT(ov, "0.0%") & " overall, " & FORMAT(DIVIDE(rS, ov), "0.00") & "x)." & UNICHAR(10) & "• Vehicle age: " & ageTxt)
+		lineageTag: bee5a1c3-4d2b-4ef2-9795-2f99f4cb4538
+
+	/// Dynamic key takeaways for page 3 (Severity & Risk Hotspots). Reacts to the threshold trigger.
+	measure 'Narrative Hotspots' = VAR seg = TOPN(1, FILTER(ADDCOLUMNS(CROSSJOIN(VALUES(Dim_Vehicle[Vehicle Group]), VALUES(Dim_Driver[Driver Age Group])), "M", [Severity Rate], "N", [Vehicles]), [N] >= 100 && Dim_Driver[Driver Age Group] <> "Unknown"), [M], DESC) VAR tst2 = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Vehicle[Vehicle Type]), "M", [Severity Rate], "N", [Vehicles]), [N] >= 100 && Dim_Vehicle[Vehicle Type] <> "Unknown"), [M], DESC) VAR thr = [Risk Threshold Value] VAR ov = [Overall Severity Rate] VAR segTxt = MAXX(seg, Dim_Vehicle[Vehicle Group]) & ", age " & MAXX(seg, Dim_Driver[Driver Age Group]) VAR rSeg = MAXX(seg, [M]) VAR nameT = MAXX(tst2, Dim_Vehicle[Vehicle Type]) VAR rT = MAXX(tst2, [M]) RETURN IF(ISEMPTY(seg) || ISEMPTY(tst2), "No segment with at least 100 vehicles for the current selection.", "• Highest-risk profile: " & segTxt & " - " & FORMAT(rSeg, "0.0%") & " severity, " & FORMAT(DIVIDE(rSeg, ov), "0.00") & "x the overall rate (" & FORMAT(ov, "0.0%") & ")." & UNICHAR(10) & "• Most severe vehicle type: " & nameT & " (" & FORMAT(rT, "0.0%") & "); " & [Vehicle Types Above Threshold] & " of " & [Vehicle Types Assessed] & " vehicle types exceed the " & FORMAT(thr, "0.0%") & " threshold." & UNICHAR(10) & "• Trigger at " & FORMAT(thr, "0.0%") & ": " & [Profiles Above Threshold] & " of " & [Profiles Assessed] & " driver x vehicle profiles exceed it - prioritise licensing rules, campaigns and risk loading there.")
+		lineageTag: 2d6667a4-c99b-4744-b2ad-7bfa68c402a0
+
+	/// Dynamic key takeaways for page 4 (Manoeuvre, Impact & Combinations).
+	measure 'Narrative Maneuver Impact' = VAR ti = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Impact[Impact Point]), "M", [Severity Rate], "N", [Vehicles]), [N] >= 100 && Dim_Impact[Impact Point] <> "Unknown" && Dim_Impact[Impact Point] <> "No impact"), [M], DESC) VAR tm = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Manoeuvre[Maneuver]), "M", [Severity Rate], "N", [Vehicles]), [N] >= 100 && Dim_Manoeuvre[Maneuver] <> "Unknown"), [M], DESC) VAR tr = TOPN(1, FILTER(ADDCOLUMNS(VALUES(Dim_Vehicle[Vehicle Group]), "M", [Rural Severity Rate], "N", CALCULATE([Vehicles], Dim_Location[Area Type] = "Rural")), [N] >= 100), [M], DESC) VAR rSk = CALCULATE([Severity Rate], Dim_Impact[Skidding / Overturning] IN {"Skidded","Jackknifed","Skidded and overturned","Jackknifed and overturned","Overturned"}) VAR rNo = CALCULATE([Severity Rate], Dim_Impact[Skidding / Overturning] = "None") RETURN IF(ISEMPTY(ti) || ISEMPTY(tm), "No impact or manoeuvre group with at least 100 vehicles for the current selection.", "• Impact: " & MAXX(ti, Dim_Impact[Impact Point]) & " is the most severe (" & FORMAT(MAXX(ti, [M]), "0.0%") & "); manoeuvre: " & MAXX(tm, Dim_Manoeuvre[Maneuver]) & " (" & FORMAT(MAXX(tm, [M]), "0.0%") & ")." & UNICHAR(10) & "• Rural " & FORMAT([Rural Severity Rate], "0.0%") & " vs urban " & FORMAT([Urban Severity Rate], "0.0%") & IF(ISEMPTY(tr), ".", "; worst rural group: " & MAXX(tr, Dim_Vehicle[Vehicle Group]) & " (" & FORMAT(MAXX(tr, [M]), "0.0%") & ").") & UNICHAR(10) & "• Skidding / overturning: " & FORMAT([Skid Overturn Share], "0.0%") & " of vehicles, " & FORMAT(rSk, "0.0%") & " severity vs " & FORMAT(rNo, "0.0%") & " without.")
+		lineageTag: fe2d5a76-571f-41a2-b9d5-75b7a3e97830
+
+	/// Tooltip page title: describes the hovered data point (every single-valued dimension in the filter context).
+	measure 'Tooltip Title' = VAR veh = IF(HASONEVALUE(Dim_Vehicle[Vehicle Type]), SELECTEDVALUE(Dim_Vehicle[Vehicle Type]) & " | ", IF(HASONEVALUE(Dim_Vehicle[Vehicle Group]), "" & SELECTEDVALUE(Dim_Vehicle[Vehicle Group]) & "" & " | ", "")) VAR age = IF(HASONEVALUE(Dim_Driver[Driver Age Group]), "Driver age " & SELECTEDVALUE(Dim_Driver[Driver Age Group]) & "" & " | ", "") VAR sex = IF(HASONEVALUE(Dim_Driver[Driver Sex]), "" & SELECTEDVALUE(Dim_Driver[Driver Sex]) & " drivers" & " | ", "") VAR trp = IF(HASONEVALUE(Dim_Driver[Trip Purpose]), "Trip: " & SELECTEDVALUE(Dim_Driver[Trip Purpose]) & "" & " | ", "") VAR vag = IF(HASONEVALUE(Fact_Vehicle[Vehicle Age Group]), "Vehicle age " & SELECTEDVALUE(Fact_Vehicle[Vehicle Age Group]) & "" & " | ", "") VAR tod = IF(HASONEVALUE(Dim_Time[Time of Day]), "" & SELECTEDVALUE(Dim_Time[Time of Day]) & "" & " | ", "") VAR imp = IF(HASONEVALUE(Dim_Impact[Impact Point]), "Impact: " & SELECTEDVALUE(Dim_Impact[Impact Point]) & "" & " | ", "") VAR skd = IF(HASONEVALUE(Dim_Impact[Skidding / Overturning]), "Skid: " & SELECTEDVALUE(Dim_Impact[Skidding / Overturning]) & "" & " | ", "") VAR man = IF(HASONEVALUE(Dim_Manoeuvre[Maneuver]), "" & SELECTEDVALUE(Dim_Manoeuvre[Maneuver]) & "" & " | ", "") VAR s = veh & age & sex & trp & vag & tod & imp & skd & man RETURN IF(LEN(s) = 0, "All vehicles", LEFT(s, LEN(s) - 3))
+		lineageTag: 997d4ba3-f1f3-400f-b755-3522a54ef3e7
+
+	/// Tooltip page subtitle: year and area of the current filters.
+	measure 'Tooltip Context' = IF(HASONEVALUE(Dim_Date[year]), "Year " & SELECTEDVALUE(Dim_Date[year]), "Several years") & " | " & IF(HASONEVALUE(Dim_Location[Area Type]), SELECTEDVALUE(Dim_Location[Area Type]) & " roads", "All areas")
+		lineageTag: 3c8b4bf7-f3e1-4765-bdd9-89f09a56ddc4
+
+	/// Dynamic hover conclusion: depends on the hovered data point and on the Year / Area filters.
+	measure 'Tooltip Conclusion' = VAR n = [Vehicles] VAR k = [Serious Vehicles] VAR s = [Severity Rate] VAR o = [Overall Severity Rate] VAR x = [Risk Index] RETURN IF(ISBLANK(s) || n = 0, "No vehicles for this selection.", FORMAT(n, "#,0") & " vehicles, " & FORMAT(k, "#,0") & " in fatal or serious crashes: " & FORMAT(s, "0.0%") & " severity vs " & FORMAT(o, "0.0%") & " overall (" & FORMAT(x, "0.00") & "x). " & SWITCH(TRUE(), n < 30, "Small sample - interpret with caution.", x >= 1.5, "Very high risk: priority for licensing rules and prevention campaigns; insurers should load premiums.", x >= 1.15, "Above-average risk: targeted campaigns and risk-based pricing.", x >= 0.85, "Close to the average risk: monitor.", "Below-average risk: no priority action."))
+		lineageTag: 55867a17-3718-4f53-9ce3-afa3767d9e2f
+
+	/// Dynamic hover conclusion for the urban vs rural charts.
+	measure 'Tooltip Urban Rural Conclusion' = VAR u = [Urban Severity Rate] VAR r = [Rural Severity Rate] RETURN IF(ISBLANK(u) || ISBLANK(r), "Not enough urban or rural vehicles for this selection.", "Severity is " & FORMAT(r, "0.0%") & " on rural roads vs " & FORMAT(u, "0.0%") & " on urban roads. " & IF(r > u, "Rural roads are more severe: prioritise rural licensing, enforcement and prevention campaigns.", "Urban roads are as severe or worse: focus on junction and vulnerable-user measures."))
+		lineageTag: ae5bea52-24a5-4413-82b2-f2d3a27384c9
+
+	column collision_index
+		dataType: string
+		lineageTag: 9166b9de-7a53-4acb-9637-f3fd6f60d227
+		summarizeBy: none
+		sourceColumn: collision_index
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_reference
+		dataType: string
+		lineageTag: db3ae61c-0bbe-4d26-bdb1-6ef704b3fe62
+		summarizeBy: none
+		sourceColumn: vehicle_reference
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_key
+		dataType: int64
+		formatString: 0
+		lineageTag: ff1ad9dc-53ba-442f-9911-00983456d9c1
+		summarizeBy: none
+		sourceColumn: time_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column location_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 0cc6f940-df18-457c-8a29-70f0f2d63149
+		summarizeBy: none
+		sourceColumn: location_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column road_key
+		dataType: int64
+		formatString: 0
+		lineageTag: e81e2e4d-52b0-4deb-8112-1ab3ff56cff4
+		summarizeBy: none
+		sourceColumn: road_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column conditions_key
+		dataType: int64
+		formatString: 0
+		lineageTag: c14be636-ed0d-4552-9710-ff21654a2627
+		summarizeBy: none
+		sourceColumn: conditions_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity_key
+		dataType: int64
+		formatString: 0
+		lineageTag: e0fcb2e3-01b2-49d6-b86e-b86587b55d0b
+		summarizeBy: none
+		sourceColumn: severity_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 8c454459-380e-4dcb-9b4a-5d3228ca809b
+		summarizeBy: none
+		sourceColumn: vehicle_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 1221a945-17ae-435c-baee-7ba1801ae99e
+		summarizeBy: none
+		sourceColumn: driver_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column manoeuvre_key
+		dataType: int64
+		formatString: 0
+		lineageTag: bc5b6aca-3edd-4bf3-92f4-ac2c01de4a69
+		summarizeBy: none
+		sourceColumn: manoeuvre_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column impact_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 5d0a92f8-b7f9-498f-bd63-f9efb218fd4b
+		summarizeBy: none
+		sourceColumn: impact_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 5f534150-7421-47bd-8cb0-a656efdf2ce8
+		summarizeBy: sum
+		sourceColumn: vehicle_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_of_driver
+		dataType: int64
+		formatString: 0
+		lineageTag: 0110fc1c-954e-413b-8197-52f728010101
+		summarizeBy: sum
+		sourceColumn: age_of_driver
+
+		annotation SummarizationSetBy = Automatic
+
+	column engine_capacity_cc
+		dataType: int64
+		formatString: 0
+		lineageTag: 3fee2e01-96a5-4727-824e-d0822b6258c9
+		summarizeBy: sum
+		sourceColumn: engine_capacity_cc
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_of_vehicle
+		dataType: int64
+		formatString: 0
+		lineageTag: 4641c212-83d5-411b-93b8-adb60fde4a68
+		summarizeBy: sum
+		sourceColumn: age_of_vehicle
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_covid_year
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a917144f-4ffb-49bc-9607-df4ae0d2a56d
+		summarizeBy: none
+		sourceColumn: is_covid_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Vehicle Age Group' = SWITCH(TRUE(),ISBLANK(Fact_Vehicle[age_of_vehicle]) || Fact_Vehicle[age_of_vehicle] < 0,"Unknown",Fact_Vehicle[age_of_vehicle] <= 2,"0-2 years",Fact_Vehicle[age_of_vehicle] <= 5,"3-5 years",Fact_Vehicle[age_of_vehicle] <= 10,"6-10 years",Fact_Vehicle[age_of_vehicle] <= 15,"11-15 years","16+ years")
+		lineageTag: 2e850799-a3b1-48c4-9ea5-c5b0d960677d
+		summarizeBy: none
+		sortByColumn: 'Vehicle Age Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Vehicle Age Order' = SWITCH(TRUE(),ISBLANK(Fact_Vehicle[age_of_vehicle]) || Fact_Vehicle[age_of_vehicle] < 0,99,Fact_Vehicle[age_of_vehicle] <= 2,1,Fact_Vehicle[age_of_vehicle] <= 5,2,Fact_Vehicle[age_of_vehicle] <= 10,3,Fact_Vehicle[age_of_vehicle] <= 15,4,5)
+		lineageTag: 99621332-dbc6-4875-afbc-0bcdbc40f991
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Vehicle = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_Fact_Vehicle = Source{[Schema="dbo",Item="Fact_Vehicle"]}[Data]
+				in
+				    dbo_Fact_Vehicle
+
+	annotation PBI_ResultType = Table
+

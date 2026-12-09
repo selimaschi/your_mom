@@ -1,0 +1,18 @@
+table 'Risk Threshold'
+	lineageTag: c4425d98-c4cf-475f-ab5a-c034c9d95384
+
+	/// BO4 trigger: severity-rate threshold chosen by the user (10% to 50%). Disconnected table used by the slicer.
+	column 'Risk Threshold'
+		formatString: 0%
+		lineageTag: 64e1f9dd-75f3-4f68-9d39-d3e923c59441
+		summarizeBy: none
+		sourceColumn: [Risk Threshold]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Risk Threshold' = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(10, 50, 5), "Risk Threshold", DIVIDE([Value], 100))
+
+	annotation PBI_ResultType = Table
+

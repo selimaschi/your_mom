@@ -1,0 +1,77 @@
+table Dim_Time
+	lineageTag: 7fe73957-8045-430f-bb87-75c724743997
+
+	column time_key
+		dataType: int64
+		formatString: 0
+		lineageTag: baf64d65-3ce9-4c95-a06f-023172e22c4c
+		summarizeBy: none
+		sourceColumn: time_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 72b89ccb-f157-452e-8a15-5b09d52fb5ec
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour
+		dataType: int64
+		formatString: 0
+		lineageTag: de17c4be-28bc-434a-852b-ab62c3342f8a
+		summarizeBy: sum
+		sourceColumn: hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column minute
+		dataType: int64
+		formatString: 0
+		lineageTag: faf0cc61-4be7-4cbd-88e3-229fcdf980a5
+		summarizeBy: sum
+		sourceColumn: minute
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_band
+		dataType: string
+		lineageTag: a652575f-c5af-47fa-bb1e-b4667af46048
+		summarizeBy: none
+		sourceColumn: time_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Time of Day' = SWITCH(TRUE(),ISBLANK(Dim_Time[hour]) || Dim_Time[hour] < 0,"Unknown",Dim_Time[hour] <= 5,"Night (00-05)",Dim_Time[hour] <= 9,"Morning (06-09)",Dim_Time[hour] <= 15,"Midday (10-15)",Dim_Time[hour] <= 19,"Evening (16-19)","Late evening (20-23)")
+		lineageTag: 98b2ea31-664f-4cf2-9da3-12f3857ad54f
+		summarizeBy: none
+		sortByColumn: 'Time of Day Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Time of Day Order' = SWITCH(TRUE(),ISBLANK(Dim_Time[hour]) || Dim_Time[hour] < 0,99,Dim_Time[hour] <= 5,1,Dim_Time[hour] <= 9,2,Dim_Time[hour] <= 15,3,Dim_Time[hour] <= 19,4,5)
+		lineageTag: e91a08c9-ae38-4564-8d6e-81119bca585d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// BO1: time band with its hour range.
+	column time_band_full = SWITCH(TRIM(Dim_Time[time_band]), "Night","Night (00:00-05:59)", "Morning peak","Morning peak (06:00-09:59)", "Daytime","Daytime (10:00-15:59)", "Evening peak","Evening peak (16:00-18:59)", "Evening","Evening (19:00-23:59)", Dim_Time[time_band])
+		dataType: string
+		lineageTag: b9b6a255-ae7c-5448-a7c1-08d7a7962eb8
+		summarizeBy: none
+
+	partition Dim_Time = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_Dim_Time = Source{[Schema="dbo",Item="Dim_Time"]}[Data]
+				in
+				    dbo_Dim_Time
+
+	annotation PBI_ResultType = Table
+

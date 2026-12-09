@@ -1,0 +1,109 @@
+table Dim_Date
+	lineageTag: cdf62cd6-99be-4a07-835d-796f4c63fec9
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: a976b30d-c5b8-4ef0-8ea7-2860475ccdfd
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ce9a7077-9509-4fe0-b3a7-a7c009348e39
+		summarizeBy: none
+		sourceColumn: full_date
+
+		variation Variation
+			isDefault
+			relationship: fa5dc4b1-caaf-4dd2-8756-6e087e8c9053
+			defaultHierarchy: LocalDateTable_9a807406-aab2-4415-bb6f-cec27377c0a0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 07d15cb7-7978-4ce2-8340-920f41d93c8f
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c0b40bd-6f98-4ed3-9270-bc9eac4d660b
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: string
+		lineageTag: 17b32623-1524-4640-89df-f393e3c576a7
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name = SWITCH(Dim_Date[month],1,"Jan",2,"Feb",3,"Mar",4,"Apr",5,"May",6,"Jun",7,"Jul",8,"Aug",9,"Sep",10,"Oct",11,"Nov",12,"Dec")
+		dataType: string
+		lineageTag: 3bf3bdbc-5b70-4219-86bc-4e73f129d49b
+		sortByColumn: month
+
+	column day_name = SWITCH(VALUE(Dim_Date[day_of_week]),1,"Sun",2,"Mon",3,"Tue",4,"Wed",5,"Thu",6,"Fri",7,"Sat")
+		dataType: string
+		lineageTag: bed54218-89be-40a1-a091-346c0906f62c
+		sortByColumn: day_of_week
+
+	column year_month_sort = Dim_Date[year]*100+Dim_Date[month]
+		dataType: int64
+		lineageTag: ec3dc7f0-e9ba-4036-912e-d0e05dc97b99
+
+	column year_month = Dim_Date[year]&"-"&FORMAT(Dim_Date[month],"00")
+		dataType: string
+		lineageTag: dbac209e-c572-4f1a-b8ed-386902415bff
+		sortByColumn: year_month_sort
+
+	column month_start = DATE(Dim_Date[year], Dim_Date[month], 1)
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 0e293b29-6efa-4160-8725-808b17d4d385
+		summarizeBy: none
+
+	/// BO1: full month name (January...), sorted by month number.
+	column month_name_full = SWITCH(Dim_Date[month], 1,"January", 2,"February", 3,"March", 4,"April", 5,"May", 6,"June", 7,"July", 8,"August", 9,"September", 10,"October", 11,"November", 12,"December", "Unknown")
+		dataType: string
+		lineageTag: d690b2b1-c9f9-5440-bff8-27bbccc3aaca
+		summarizeBy: none
+		sortByColumn: month
+
+	/// BO1: full weekday name decoded from the raw day_of_week code (1=Sunday ... 7=Saturday).
+	column day_name_full = SWITCH(IFERROR(VALUE(Dim_Date[day_of_week]),-1), 1,"Sunday", 2,"Monday", 3,"Tuesday", 4,"Wednesday", 5,"Thursday", 6,"Friday", 7,"Saturday", "Unknown")
+		dataType: string
+		lineageTag: cbe0d8a1-c940-5c00-8108-5bb8158ad00c
+		summarizeBy: none
+
+	/// BO1: weekday label with a numeric prefix so it sorts Mon..Sun.
+	column day_ordered = SWITCH(IFERROR(VALUE(Dim_Date[day_of_week]),-1), 1,"7 · Sun", 2,"1 · Mon", 3,"2 · Tue", 4,"3 · Wed", 5,"4 · Thu", 6,"5 · Fri", 7,"6 · Sat", "9 · Unknown")
+		dataType: string
+		lineageTag: 91abb366-2db4-5768-87c6-3bb1b704d40b
+		summarizeBy: none
+
+	partition Dim_Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_Dim_Date = Source{[Schema="dbo",Item="Dim_Date"]}[Data]
+				in
+				    dbo_Dim_Date
+
+	annotation PBI_ResultType = Table
+

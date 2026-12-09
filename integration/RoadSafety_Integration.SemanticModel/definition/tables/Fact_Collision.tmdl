@@ -1,0 +1,794 @@
+table Fact_Collision
+	lineageTag: d4f83328-2b88-46ab-a35e-ae2b32982691
+
+	measure 'Peak Month' = VAR t = TOPN(1, FILTER(VALUES(Dim_Date[month_name]), Dim_Date[month_name] & "" <> "Unknown"), [Collisions], DESC) RETURN MAXX(t, Dim_Date[month_name] & " - " & FORMAT([Collisions], "#,0"))
+		lineageTag: dc6c12dc-12d5-4bf1-8f84-8079c8e9d13c
+
+	measure 'Peak Hour' = VAR t = TOPN(1, VALUES(Dim_Time[hour]), [Adjusted KSI], DESC) RETURN MAXX(t, FORMAT(Dim_Time[hour], "00") & ":00 - " & FORMAT([Adjusted KSI], "#,0"))
+		lineageTag: a53221d7-d5a3-4d21-80d8-c395df60c4ec
+
+	measure 'Top Road Class' = VAR t = TOPN(1, FILTER(VALUES(Dim_Road[road_class_label]), Dim_Road[road_class_label] & "" <> "Unknown"), [Adjusted KSI], DESC) RETURN MAXX(t, Dim_Road[road_class_label] & " - " & FORMAT([Adjusted KSI], "#,0"))
+		lineageTag: 43b5ea52-9162-4997-8f8f-e73e41e01559
+
+	measure 'Worst Light' = VAR t = TOPN(1, FILTER(VALUES(Dim_Conditions[light_label]), Dim_Conditions[light_label] & "" <> "Unknown"), [Casualty Severity Rate], DESC) RETURN SUBSTITUTE(SUBSTITUTE(MAXX(t, Dim_Conditions[light_label] & " - " & FORMAT([Casualty Severity Rate], "0.0%")), "Darkness - ", "Dark, "), "Flood over", "Flood >")
+		lineageTag: 3df0931d-8ed6-45e8-bb7c-3fb1b1103df9
+
+	measure 'Worst Surface' = VAR t = TOPN(1, FILTER(VALUES(Dim_Conditions[surface_label]), Dim_Conditions[surface_label] & "" <> "Unknown"), [Casualty Severity Rate], DESC) RETURN SUBSTITUTE(SUBSTITUTE(MAXX(t, Dim_Conditions[surface_label] & " - " & FORMAT([Casualty Severity Rate], "0.0%")), "Darkness - ", "Dark, "), "Flood over", "Flood >")
+		lineageTag: f87b0af0-24bb-4ff3-870e-a3e7604a12b8
+
+	measure 'Top Area' = VAR t = TOPN(1, FILTER(VALUES(Dim_Location[area_type]), Dim_Location[area_type] & "" <> "Unknown"), [Adjusted KSI], DESC) RETURN MAXX(t, Dim_Location[area_type] & " - " & FORMAT([Adjusted KSI], "#,0"))
+		lineageTag: 3d470240-2e1f-43b2-bd2e-2769b150f1a7
+
+	measure 'Narrative Overview' = "• Latest year " & MAX(Dim_Date[year]) & ": adjusted KSI " & FORMAT([KSI YoY %], "+0.0%;-0.0%") & ", collisions " & FORMAT([Collisions YoY %], "+0.0%;-0.0%") & " vs prior year." & UNICHAR(10) & "• Severity rate: " & FORMAT([Casualty Severity Rate], "0.0%") & " of casualties are KSI." & UNICHAR(10) & "• Action: plan emergency resources around " & [Peak Month]
+		lineageTag: dd35d3e1-1761-4e41-a800-7ae417002fd8
+
+	measure 'Narrative Severity' = "• KSI peak hour: " & [Peak Hour] & UNICHAR(10) & "• Road class with most KSI: " & [Top Road Class] & UNICHAR(10) & "• Action: plan patrol and ambulance cover for peaks."
+		lineageTag: 8b8ed023-fb87-4d9b-9c79-d0379f5efdbf
+
+	measure 'Narrative Drivers' = "• Most severe light condition: " & [Worst Light] & UNICHAR(10) & "• Most severe road surface: " & [Worst Surface] & UNICHAR(10) & "• Action: target campaigns here (not proof of cause)."
+		lineageTag: 94e5ecbd-5d7e-4919-adce-b54d22affb38
+
+	measure 'Narrative YoY' = "• " & MAX(Dim_Date[year]) & " vs " & (MAX(Dim_Date[year]) - 1) & ": collisions " & FORMAT([Collisions YoY %], "+0.0%;-0.0%") & ", adjusted KSI " & FORMAT([KSI YoY %], "+0.0%;-0.0%") & "." & UNICHAR(10) & "• Action: compare monthly changes before setting budgets."
+		lineageTag: 95473219-bcca-475c-b2ed-c28bc741cfe1
+
+	measure 'Narrative Forecast' = "• SARIMA with COVID dummy; data ends Dec 2024, so the horizon is Jan-Dec 2025 (already past)." & UNICHAR(10) & "• Refresh with current data before planning. MAPE below 10% is the proposed target."
+		lineageTag: d5828cee-6c47-4002-bd27-2083e99cd078
+
+	measure Collisions = SUM(Fact_Collision[collision_count])
+		formatString: #,0
+		lineageTag: 7e730d51-1c86-41cb-975b-43c528ef4208
+
+	measure Casualties = SUM(Fact_Casualty[casualty_count])
+		formatString: #,0
+		lineageTag: 0e2047b3-2bcf-4b12-96cc-087b42c9e568
+
+	measure Fatalities = CALCULATE(SUM(Fact_Casualty[casualty_count]), Dim_Severity[severity_label]="Fatal")
+		formatString: #,0
+		lineageTag: 4d9aad4d-31b2-48cb-ad2e-2bcff40578d0
+
+	measure 'Adjusted KSI' = [Fatalities] + SUM(Fact_Casualty[casualty_adjusted_severity_serious])
+		formatString: #,0
+		lineageTag: edef49e7-8818-45a4-b9e6-029fee21d4a0
+
+	measure 'Casualty Severity Rate' = DIVIDE([Adjusted KSI], [Casualties])
+		formatString: 0.0%
+		lineageTag: 1ae92108-59ae-474f-9537-0d8f666403c7
+
+	measure 'KSI Previous Year' = CALCULATE([Adjusted KSI], FILTER(ALL(Dim_Date[year]), Dim_Date[year]=MAX(Dim_Date[year])-1))
+		formatString: #,0
+		lineageTag: 5339b0ff-8078-4ecd-b5a5-0763598624d6
+
+	measure 'KSI YoY %' = VAR cur = CALCULATE([Adjusted KSI], FILTER(ALL(Dim_Date[year]), Dim_Date[year]=MAX(Dim_Date[year]))) VAR prev = [KSI Previous Year] RETURN IF(prev=0 || ISBLANK(prev), BLANK(), DIVIDE(cur-prev, prev))
+		formatString: +0.0%;-0.0%
+		lineageTag: 580fe24c-d1c6-4b83-a262-5712238c0754
+
+	measure 'Collisions Previous Year' = CALCULATE([Collisions], FILTER(ALL(Dim_Date[year]), Dim_Date[year]=MAX(Dim_Date[year])-1))
+		formatString: #,0
+		lineageTag: 32130ed8-36d3-4452-8dbd-4f5eab370bde
+
+	measure 'Collisions YoY %' = VAR cur = CALCULATE([Collisions], FILTER(ALL(Dim_Date[year]), Dim_Date[year]=MAX(Dim_Date[year]))) VAR prev = [Collisions Previous Year] RETURN IF(prev=0 || ISBLANK(prev), BLANK(), DIVIDE(cur-prev, prev))
+		formatString: +0.0%;-0.0%
+		lineageTag: 90984d5a-a358-445b-af60-d20794670977
+
+	measure 'Fatal Share' = DIVIDE([Fatalities],[Casualties])
+		formatString: 0.00%
+		lineageTag: 96ed91c1-2847-4343-bb56-cba84d6ced1f
+
+	measure 'KSI per Day' = DIVIDE([Adjusted KSI], DISTINCTCOUNT(Dim_Date[full_date]))
+		formatString: 0.0
+		lineageTag: f40554b5-a770-46f5-be73-d76990fe2e22
+
+	measure 'Casualties per Collision' = DIVIDE([Casualties],[Collisions])
+		formatString: 0.00
+		lineageTag: 36f4a8cb-ce54-4df7-b5c4-713f39c5d0b3
+
+	measure 'Night Share' = DIVIDE(CALCULATE([Collisions], FILTER(VALUES(Dim_Conditions[light_label]), LEFT(Dim_Conditions[light_label], 8) = "Darkness")), [Collisions])
+		formatString: 0.0%
+		lineageTag: ccae8bec-000f-4d77-adac-d21b61a38c77
+
+	measure 'Wet Road Share' = DIVIDE(CALCULATE([Collisions], KEEPFILTERS(Dim_Conditions[surface_label] = "Wet or damp")), [Collisions])
+		formatString: 0.0%
+		lineageTag: f89d9b48-1231-413b-a420-c846f533b0c5
+
+	measure 'KSI 3M Moving Avg' = VAR m = MAX(Dim_Date[month_start]) RETURN DIVIDE(CALCULATE([Adjusted KSI], REMOVEFILTERS(Dim_Date), Dim_Date[month_start] > EDATE(m, -3), Dim_Date[month_start] <= m), 3)
+		formatString: #,0.0
+		lineageTag: 5e664ce1-660f-40ad-9b9b-ac1f0bebc0b9
+
+	measure 'KSI YoY Label' = IF(ISBLANK([KSI YoY %]), "n/a", FORMAT([KSI YoY %], "+0.0%;-0.0%"))
+		lineageTag: 172516d8-35f7-4c4e-a6e8-a4a86b4f4c9e
+
+	measure 'KSI vs Same Month LY %' = VAR y = MAX(Dim_Date[year]) VAR cur = CALCULATE([Adjusted KSI], Dim_Date[year] = y) VAR prev = CALCULATE([Adjusted KSI], REMOVEFILTERS(Dim_Date[year]), Dim_Date[year] = y - 1) RETURN IF(prev > 0, DIVIDE(cur - prev, prev))
+		formatString: +0.0%;-0.0%
+		lineageTag: b8bab479-10ad-44b4-a4f5-a2e25f00782b
+
+	measure 'Collisions vs Same Month LY %' = VAR y = MAX(Dim_Date[year]) VAR cur = CALCULATE([Collisions], Dim_Date[year] = y) VAR prev = CALCULATE([Collisions], REMOVEFILTERS(Dim_Date[year]), Dim_Date[year] = y - 1) RETURN IF(prev > 0, DIVIDE(cur - prev, prev))
+		formatString: +0.0%;-0.0%
+		lineageTag: 45785a2c-a157-4118-9ca4-6c419b86dd68
+
+	measure 'Serious (adjusted)' = SUM(Fact_Casualty[casualty_adjusted_severity_serious])
+		formatString: #,0
+		lineageTag: a420f256-7b77-4068-9292-81f511dd2ee5
+
+	measure 'Total Collisions' = SUM('Fact_Collision'[collision_count])
+		formatString: #,##0
+		displayFolder: BO1
+		lineageTag: af0bde6d-bb11-56c6-982b-d095503c52df
+
+	measure 'Night share %' = DIVIDE(CALCULATE([Total Collisions], SEARCH("Darkness", 'Dim_Conditions'[light_conditions_desc], 1, 0) > 0), [Total Collisions], 0)
+		formatString: 0.0%
+		displayFolder: BO1
+		lineageTag: 00b83a4a-a72f-53ea-838d-48e0b132d281
+
+	measure 'Wet-road share %' = DIVIDE(CALCULATE([Total Collisions], 'Dim_Conditions'[road_surface_conditions_desc] IN {"Wet or damp", "Flood over 3cm. deep"}), [Total Collisions], 0)
+		formatString: 0.0%
+		displayFolder: BO1
+		lineageTag: c6fafaae-6cc5-57b5-a620-4a38c89b51ee
+
+	measure 'Severity Rate % (Collisions)' = DIVIDE(CALCULATE([Total Collisions], 'Dim_Severity'[severity_label] IN {"Fatal", "Serious"}), [Total Collisions], 0)
+		formatString: 0.0%
+		displayFolder: BO1
+		lineageTag: 9882ff51-6d7f-52f4-bd50-4745be48a076
+
+	measure 'Total Collisions Border Color' =
+			VAR LatestYr = MAX('Dim_Date'[year])
+			VAR CurrVal = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevVal = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR HasBoth = NOT ISBLANK(LatestYr) && NOT ISBLANK(CurrVal) && NOT ISBLANK(PrevVal) && PrevVal > 0
+			RETURN IF(NOT HasBoth, "#DED8E6", IF(CurrVal > PrevVal, "#E74C3C", "#1FB871"))
+		displayFolder: BO1
+		lineageTag: c4100f18-a346-5594-ab9f-59c6ad8a82e7
+
+	measure 'Total Collisions Status Color' =
+			VAR LatestYr = MAX('Dim_Date'[year])
+			VAR CurrVal = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevVal = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR HasBoth = NOT ISBLANK(LatestYr) && NOT ISBLANK(CurrVal) && NOT ISBLANK(PrevVal) && PrevVal > 0
+			RETURN IF(NOT HasBoth, "#4A3F5C", IF(CurrVal > PrevVal, "#C0392B", "#0F7A4A"))
+		displayFolder: BO1
+		lineageTag: 722221dd-b39e-5e6e-b045-5f433de6c30e
+
+	measure 'Total Collisions Value Color' =
+			VAR LatestYr = MAX('Dim_Date'[year])
+			VAR CurrVal = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevVal = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR HasBoth = NOT ISBLANK(LatestYr) && NOT ISBLANK(CurrVal) && NOT ISBLANK(PrevVal) && PrevVal > 0
+			RETURN IF(HasBoth && CurrVal > PrevVal, "#E74C3C", "#2B1B3D")
+		displayFolder: BO1
+		lineageTag: 7ffe70cd-26fd-5019-9c82-8764482a86d9
+
+	measure 'Total Collisions Alert Text' =
+			VAR LatestYr = MAX('Dim_Date'[year])
+			VAR CurrVal = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevVal = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR HasBoth = NOT ISBLANK(LatestYr) && NOT ISBLANK(CurrVal) && NOT ISBLANK(PrevVal) && PrevVal > 0
+			VAR Pct = DIVIDE(CurrVal - PrevVal, PrevVal)
+			VAR Diff = CurrVal - PrevVal
+			VAR PctFmt = IF(ABS(Pct) > 0 && ABS(Pct) < 0.0005, "0.00%", "0.0%")
+			RETURN IF(
+			NOT HasBoth,
+			"— · No prior year (" & LatestYr & ")",
+			IF(
+			CurrVal > PrevVal,
+			"▲ BREACH " & LatestYr & " vs " & (LatestYr - 1) & ": +" & FORMAT(Pct, PctFmt) & " (+" & FORMAT(Diff, "#,##0") & ")",
+			"✓ OK " & LatestYr & " vs " & (LatestYr - 1) & ": " & FORMAT(Pct, PctFmt) & " (" & FORMAT(Diff, "#,##0") & ")"
+			)
+			)
+		displayFolder: BO1
+		lineageTag: 0fc5ec93-5f0c-5219-b569-1f1ce02fbc24
+
+	measure 'Night share % Border Color' =
+			VAR LatestYr = MAX('Dim_Date'[year])
+			VAR CurrDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR CurrVal = CALCULATE([Night share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevVal = CALCULATE([Night share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR HasBoth = NOT ISBLANK(LatestYr) && NOT ISBLANK(CurrDenom) && CurrDenom > 0 && NOT ISBLANK(PrevDenom) && PrevDenom > 0
+			RETURN IF(NOT HasBoth, "#DED8E6", IF(CurrVal > PrevVal, "#E74C3C", "#1FB871"))
+		displayFolder: BO1
+		lineageTag: 9137d64f-4aed-54a6-b2ae-652d7a7c3049
+
+	measure 'Night share % Status Color' =
+			VAR LatestYr = MAX('Dim_Date'[year])
+			VAR CurrDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR CurrVal = CALCULATE([Night share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevVal = CALCULATE([Night share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR HasBoth = NOT ISBLANK(LatestYr) && NOT ISBLANK(CurrDenom) && CurrDenom > 0 && NOT ISBLANK(PrevDenom) && PrevDenom > 0
+			RETURN IF(NOT HasBoth, "#4A3F5C", IF(CurrVal > PrevVal, "#C0392B", "#0F7A4A"))
+		displayFolder: BO1
+		lineageTag: d49be6a6-ef12-52e6-9c21-87e794ff92ed
+
+	measure 'Night share % Value Color' =
+			VAR LatestYr = MAX('Dim_Date'[year])
+			VAR CurrDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR CurrVal = CALCULATE([Night share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevVal = CALCULATE([Night share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR HasBoth = NOT ISBLANK(LatestYr) && NOT ISBLANK(CurrDenom) && CurrDenom > 0 && NOT ISBLANK(PrevDenom) && PrevDenom > 0
+			RETURN IF(HasBoth && CurrVal > PrevVal, "#E74C3C", "#2B1B3D")
+		displayFolder: BO1
+		lineageTag: d243c36c-793f-5d7f-89e6-3b6e9594eb58
+
+	measure 'Night share % Alert Text' =
+			VAR LatestYr = MAX('Dim_Date'[year])
+			VAR CurrDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR CurrVal = CALCULATE([Night share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevVal = CALCULATE([Night share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR HasBoth = NOT ISBLANK(LatestYr) && NOT ISBLANK(CurrDenom) && CurrDenom > 0 && NOT ISBLANK(PrevDenom) && PrevDenom > 0
+			VAR DiffPts = (CurrVal - PrevVal) * 100
+			VAR PtFmt = IF(ABS(DiffPts) > 0 && ABS(DiffPts) < 0.05, "0.00", "0.0")
+			RETURN IF(
+			NOT HasBoth,
+			"— · No prior year (" & LatestYr & ")",
+			IF(
+			CurrVal > PrevVal,
+			"▲ BREACH " & LatestYr & " vs " & (LatestYr - 1) & ": +" & FORMAT(DiffPts, PtFmt) & " pp (" & FORMAT(CurrVal, "0.0%") & " vs " & FORMAT(PrevVal, "0.0%") & ")",
+			"✓ OK " & LatestYr & " vs " & (LatestYr - 1) & ": " & FORMAT(DiffPts, PtFmt) & " pp (" & FORMAT(CurrVal, "0.0%") & " vs " & FORMAT(PrevVal, "0.0%") & ")"
+			)
+			)
+		displayFolder: BO1
+		lineageTag: 0757ddda-e6cb-5d47-abb9-740a2bcc847f
+
+	measure 'Wet-road share % Border Color' =
+			VAR LatestYr = MAX('Dim_Date'[year])
+			VAR CurrDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR CurrVal = CALCULATE([Wet-road share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevVal = CALCULATE([Wet-road share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR HasBoth = NOT ISBLANK(LatestYr) && NOT ISBLANK(CurrDenom) && CurrDenom > 0 && NOT ISBLANK(PrevDenom) && PrevDenom > 0
+			RETURN IF(NOT HasBoth, "#DED8E6", IF(CurrVal > PrevVal, "#E74C3C", "#1FB871"))
+		displayFolder: BO1
+		lineageTag: 81ca0d77-64e1-55f6-813d-8bc85d3794df
+
+	measure 'Wet-road share % Status Color' =
+			VAR LatestYr = MAX('Dim_Date'[year])
+			VAR CurrDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR CurrVal = CALCULATE([Wet-road share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevVal = CALCULATE([Wet-road share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR HasBoth = NOT ISBLANK(LatestYr) && NOT ISBLANK(CurrDenom) && CurrDenom > 0 && NOT ISBLANK(PrevDenom) && PrevDenom > 0
+			RETURN IF(NOT HasBoth, "#4A3F5C", IF(CurrVal > PrevVal, "#C0392B", "#0F7A4A"))
+		displayFolder: BO1
+		lineageTag: 642d11e4-6666-59f5-a0c7-7a5c0583821c
+
+	measure 'Wet-road share % Value Color' =
+			VAR LatestYr = MAX('Dim_Date'[year])
+			VAR CurrDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR CurrVal = CALCULATE([Wet-road share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevVal = CALCULATE([Wet-road share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR HasBoth = NOT ISBLANK(LatestYr) && NOT ISBLANK(CurrDenom) && CurrDenom > 0 && NOT ISBLANK(PrevDenom) && PrevDenom > 0
+			RETURN IF(HasBoth && CurrVal > PrevVal, "#E74C3C", "#2B1B3D")
+		displayFolder: BO1
+		lineageTag: 96896727-8457-51b0-ac5c-22168d47064a
+
+	measure 'Wet-road share % Alert Text' =
+			VAR LatestYr = MAX('Dim_Date'[year])
+			VAR CurrDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevDenom = CALCULATE([Total Collisions], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR CurrVal = CALCULATE([Wet-road share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr)
+			VAR PrevVal = CALCULATE([Wet-road share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = LatestYr - 1)
+			VAR HasBoth = NOT ISBLANK(LatestYr) && NOT ISBLANK(CurrDenom) && CurrDenom > 0 && NOT ISBLANK(PrevDenom) && PrevDenom > 0
+			VAR DiffPts = (CurrVal - PrevVal) * 100
+			VAR PtFmt = IF(ABS(DiffPts) > 0 && ABS(DiffPts) < 0.05, "0.00", "0.0")
+			RETURN IF(
+			NOT HasBoth,
+			"— · No prior year (" & LatestYr & ")",
+			IF(
+			CurrVal > PrevVal,
+			"▲ BREACH " & LatestYr & " vs " & (LatestYr - 1) & ": +" & FORMAT(DiffPts, PtFmt) & " pp (" & FORMAT(CurrVal, "0.0%") & " vs " & FORMAT(PrevVal, "0.0%") & ")",
+			"✓ OK " & LatestYr & " vs " & (LatestYr - 1) & ": " & FORMAT(DiffPts, PtFmt) & " pp (" & FORMAT(CurrVal, "0.0%") & " vs " & FORMAT(PrevVal, "0.0%") & ")"
+			)
+			)
+		displayFolder: BO1
+		lineageTag: cc6a175a-6c17-5115-aa51-b1a819960ffd
+
+	measure 'X Axis Start (Collisions)' =
+			VAR PlottedYears = FILTER(
+			VALUES('Dim_Date'[year]),
+			'Dim_Date'[year] >= 2020 && 'Dim_Date'[year] <= 2024 && (NOT ISBLANK([Total Collisions]))
+			)
+			VAR MinYr = MINX(PlottedYears, 'Dim_Date'[year])
+			VAR MaxYr = MAXX(PlottedYears, 'Dim_Date'[year])
+			RETURN IF(ISBLANK(MinYr), 2020, IF(MinYr = MaxYr, MinYr - 1, MinYr))
+		formatString: 0
+		displayFolder: BO1
+		lineageTag: 478c0cf8-ac92-5ace-a3bd-c84d4a1d223c
+
+	measure 'X Axis End (Collisions)' =
+			VAR PlottedYears = FILTER(
+			VALUES('Dim_Date'[year]),
+			'Dim_Date'[year] >= 2020 && 'Dim_Date'[year] <= 2024 && (NOT ISBLANK([Total Collisions]))
+			)
+			VAR MinYr = MINX(PlottedYears, 'Dim_Date'[year])
+			VAR MaxYr = MAXX(PlottedYears, 'Dim_Date'[year])
+			RETURN IF(ISBLANK(MaxYr), 2024, IF(MinYr = MaxYr, MaxYr + 1, MaxYr))
+		formatString: 0
+		displayFolder: BO1
+		lineageTag: 2a54581d-1b99-5db1-b625-b0eda91a0c4f
+
+	measure 'Collision Insight' =
+			VAR CurrCol = [Total Collisions]
+			VAR TotCol =
+			CALCULATE(
+			[Total Collisions],
+			ALLSELECTED('Dim_Conditions'[light_conditions_desc]),
+			ALLSELECTED('Dim_Conditions'[road_surface_conditions_desc]),
+			ALLSELECTED('Dim_Conditions'[weather_conditions_desc]),
+			ALLSELECTED('Dim_Date'[year])
+			)
+			VAR AvgSev =
+			CALCULATE(
+			[Severity Rate % (Collisions)],
+			ALLSELECTED('Dim_Conditions'[light_conditions_desc]),
+			ALLSELECTED('Dim_Conditions'[road_surface_conditions_desc]),
+			ALLSELECTED('Dim_Conditions'[weather_conditions_desc]),
+			ALLSELECTED('Dim_Date'[year])
+			)
+			VAR SharePct = DIVIDE(CurrCol, TotCol, 0)
+			VAR CurrSev = [Severity Rate % (Collisions)]
+			VAR DiffPp = (CurrSev - AvgSev) * 100
+			VAR NightPct = [Night share %]
+			VAR WetPct = [Wet-road share %]
+			VAR LightVal = SELECTEDVALUE('Dim_Conditions'[light_conditions_desc])
+			VAR SurfVal = SELECTEDVALUE('Dim_Conditions'[road_surface_conditions_desc])
+			VAR WeathVal = SELECTEDVALUE('Dim_Conditions'[weather_conditions_desc])
+			VAR Yr = SELECTEDVALUE('Dim_Date'[year])
+			VAR PrevNight = IF(NOT ISBLANK(Yr), CALCULATE([Night share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = Yr - 1), BLANK())
+			VAR PrevWet = IF(NOT ISBLANK(Yr), CALCULATE([Wet-road share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = Yr - 1), BLANK())
+			VAR NightUp = NOT ISBLANK(PrevNight) && (NightPct - PrevNight) > 0.005
+			VAR WetUp = NOT ISBLANK(PrevWet) && (WetPct - PrevWet) > 0.005
+			VAR Meaning =
+			IF(ISINSCOPE('Dim_Conditions'[light_conditions_desc]) && LightVal = "Darkness - no lighting",
+			"Dark roads without streetlights on fast routes leave drivers little time to react, turning more crashes serious or fatal.",
+			IF(ISINSCOPE('Dim_Conditions'[light_conditions_desc]) && LightVal = "Daylight",
+			"Most crashes happen in daylight simply because far more people are driving, while clear visibility keeps average severity lower.",
+			IF(ISINSCOPE('Dim_Conditions'[light_conditions_desc]) && LightVal = "Darkness - lights lit",
+			"Streetlights help drivers see in town, though night tiredness and speeding still make crashes more dangerous than daytime.",
+			IF(ISINSCOPE('Dim_Conditions'[light_conditions_desc]),
+			"Darkness cuts how far ahead drivers can spot people or hazards.",
+			IF(ISINSCOPE('Dim_Conditions'[road_surface_conditions_desc]) && SurfVal IN {"Wet or damp", "Flood over 3cm. deep"},
+			"Water on the road reduces tyre grip and makes stopping distances much longer.",
+			IF(ISINSCOPE('Dim_Conditions'[road_surface_conditions_desc]) && SurfVal IN {"Frost or ice", "Snow"},
+			"Ice and snow make roads slippery, causing cars to skid even at moderate speeds.",
+			IF(ISINSCOPE('Dim_Conditions'[road_surface_conditions_desc]) && SurfVal = "Dry",
+			"Dry roads carry the highest total volume simply because normal everyday driving happens in dry weather.",
+			IF(ISINSCOPE('Dim_Conditions'[road_surface_conditions_desc]),
+			"Rare mud or oil spills catch drivers off guard and cause sudden loss of control.",
+			IF(ISINSCOPE('Dim_Conditions'[weather_conditions_desc]) && WeathVal = "Fog or mist",
+			"Thick fog hides stopped traffic ahead, leading to sudden late braking or chain crashes.",
+			IF(ISINSCOPE('Dim_Conditions'[weather_conditions_desc]) && WeathVal IN {"Fine + high winds", "Raining + high winds", "Snowing + high winds"},
+			"Strong side winds can push motorbikes, vans, and lorries off course on open roads.",
+			IF(ISINSCOPE('Dim_Conditions'[weather_conditions_desc]) && WeathVal = "Fine no high winds",
+			"Clear weather has the highest total crash count because traffic volume and open-road speeds are highest.",
+			IF(ISINSCOPE('Dim_Conditions'[weather_conditions_desc]),
+			"Rain or snow blurs windscreens and weakens tyre grip at the same time.",
+			IF(ISINSCOPE('Dim_Date'[year]) && NightUp && WetUp,
+			"Both nighttime crashes and wet-road crashes rose compared to the previous year.",
+			IF(ISINSCOPE('Dim_Date'[year]) && NightUp,
+			"A larger share of crashes happened at night compared to the previous year.",
+			IF(ISINSCOPE('Dim_Date'[year]) && WetUp,
+			"A larger share of crashes happened on wet roads compared to the previous year.",
+			IF(ISINSCOPE('Dim_Date'[year]) && NOT ISBLANK(PrevNight),
+			"Night and wet-road crash shares held steady or dropped compared to the previous year.",
+			"First year shown in your selected range — compare with later years for environmental changes."))))))))))))))))
+			VAR DiffWord = IF(DiffPp >= 0.2, FORMAT(DiffPp, "0.0") & " points above average", IF(DiffPp <= -0.2, FORMAT(ABS(DiffPp), "0.0") & " points below average", "about average"))
+			VAR Summary =
+			IF(ISINSCOPE('Dim_Date'[year]) && NOT ISINSCOPE('Dim_Conditions'[light_conditions_desc]) && NOT ISINSCOPE('Dim_Conditions'[road_surface_conditions_desc]) && NOT ISINSCOPE('Dim_Conditions'[weather_conditions_desc]),
+			FORMAT(CurrCol, "#,##0") & " crashes · " & FORMAT(NightPct, "0.0%") & " at night · " & FORMAT(WetPct, "0.0%") & " on wet roads",
+			FORMAT(CurrCol, "#,##0") & " crashes (" & FORMAT(SharePct, "0.0%") & " of total), and " & FORMAT(CurrSev, "0.0%") & " are serious or fatal (" & DiffWord & ")")
+			RETURN
+			IF(ISBLANK(CurrCol), "No crashes in this selection.", Summary & " — " & Meaning)
+		displayFolder: BO1
+		lineageTag: ef55b7ed-0f4c-5bcb-bdeb-973630510710
+
+	measure 'Classified Scenario Collisions' = CALCULATE([Total Collisions], 'ML_BO1_Crash_Scenario'[kmodes_cluster] >= 0)
+		formatString: #,##0
+		displayFolder: BO1
+		lineageTag: 9107e522-c63c-5e8f-bd51-cb014086ebdd
+
+	measure 'Nighttime Scenario KSI Rate %' = CALCULATE([Severity Rate % (Collisions)], 'ML_BO1_Crash_Scenario'[scenario_name] = "Nighttime Lit-Road Autumn")
+		formatString: 0.0%
+		displayFolder: BO1
+		lineageTag: 32aaa319-fe69-582e-a634-e865a820a12e
+
+	measure 'Nighttime Scenario Collisions' = CALCULATE([Total Collisions], 'ML_BO1_Crash_Scenario'[scenario_name] = "Nighttime Lit-Road Autumn")
+		formatString: #,##0
+		displayFolder: BO1
+		lineageTag: 69e43e2e-45a1-5366-8e7f-45aa8545450e
+
+	measure 'Weekday Daytime Dry Share %' = DIVIDE(CALCULATE([Total Collisions], 'ML_BO1_Crash_Scenario'[scenario_name] = "Weekday Daytime Dry-Road"), [Classified Scenario Collisions], 0)
+		formatString: 0.0%
+		displayFolder: BO1
+		lineageTag: 41219863-7962-5b4a-b763-4ddf5b7895f3
+
+	measure 'Avg Env Risk Score' = AVERAGEX(FILTER('Fact_Collision', NOT ISBLANK(RELATED('ML_BO1_Crash_Scenario'[environmental_risk_score]))), RELATED('ML_BO1_Crash_Scenario'[environmental_risk_score]))
+		formatString: 0.00
+		displayFolder: BO1
+		lineageTag: fd3f816b-aba4-55ab-be76-a951df71cf7a
+
+	measure 'DBSCAN Outlier Crashes' = CALCULATE([Total Collisions], 'ML_BO1_Crash_Scenario'[dbscan_label] = "Extreme Multi-Hazard Outlier")
+		formatString: #,##0
+		displayFolder: BO1
+		lineageTag: bffe369a-db92-582c-b805-f6474519349f
+
+	measure 'DBSCAN Outlier Share %' = DIVIDE([DBSCAN Outlier Crashes], [Total Collisions], 0)
+		formatString: 0.00%
+		displayFolder: BO1
+		lineageTag: 73a91cd5-dae7-5aff-9e21-f4fe10daf75b
+
+	measure 'ML Scenario Insight' =
+			VAR CurrCol = [Total Collisions]
+			VAR AvgSev = CALCULATE([Severity Rate % (Collisions)], ALLSELECTED('ML_BO1_Crash_Scenario'[scenario_name]), ALLSELECTED('ML_BO1_Network_Archetype'[network_archetype]), ALLSELECTED('ML_BO1_Crash_Scenario'[dbscan_label]))
+			VAR CurrSev = [Severity Rate % (Collisions)]
+			VAR DiffPp = (CurrSev - AvgSev) * 100
+			VAR EnvScore = [Avg Env Risk Score]
+			VAR ScenVal = SELECTEDVALUE('ML_BO1_Crash_Scenario'[scenario_name])
+			VAR ArchVal = SELECTEDVALUE('ML_BO1_Network_Archetype'[network_archetype])
+			VAR DbVal = SELECTEDVALUE('ML_BO1_Crash_Scenario'[dbscan_label])
+			VAR Meaning =
+			IF(ISINSCOPE('ML_BO1_Crash_Scenario'[scenario_name]) && ScenVal = "Nighttime Lit-Road Autumn",
+			"K-Modes Cluster 0: darkness + lit urban corridors carry the highest scenario severity.",
+			IF(ISINSCOPE('ML_BO1_Crash_Scenario'[scenario_name]) && ScenVal = "Evening-Peak Friday Commute",
+			"K-Modes Cluster 2: Friday rush-hour congestion overlapping weekend leisure trips.",
+			IF(ISINSCOPE('ML_BO1_Crash_Scenario'[scenario_name]) && ScenVal = "Weekday Daytime Dry-Road",
+			"K-Modes Cluster 1: baseline daytime traffic volume under clear dry conditions.",
+			IF(ISINSCOPE('ML_BO1_Network_Archetype'[network_archetype]) && ArchVal = "Rural, Wet-Road & Senior",
+			"High-speed rural network profile: wet surface, adverse weather, and older-casualty severity dominate.",
+			IF(ISINSCOPE('ML_BO1_Network_Archetype'[network_archetype]) && ArchVal = "Urban Commuter & VRU",
+			"Dense urban commuter profile: lower per-crash severity, but Vulnerable Road Users absorb most severe harm.",
+			IF(ISINSCOPE('ML_BO1_Network_Archetype'[network_archetype]) && ArchVal = "Hybrid Boundary",
+			"Transitional authority profile where K-Means and Ward CAH diverge (ARI = 0.495); shows mixed urban/rural patterns.",
+			IF(ISINSCOPE('ML_BO1_Crash_Scenario'[dbscan_label]) && DbVal = "Extreme Multi-Hazard Outlier",
+			"DBSCAN Noise (-1): rare multi-hazard extreme crashes averaging over double baseline environmental risk.",
+			"Normal density regime: typical multi-feature collision intensity in 2020-2024.")))))))
+			RETURN IF(ISBLANK(CurrCol), "No collisions in current selection.", FORMAT(CurrCol, "#,##0") & " crashes · Sev " & FORMAT(CurrSev, "0.0%") & " (" & IF(DiffPp >= 0, "+", "") & FORMAT(DiffPp, "0.0") & " pp) · Env Risk " & FORMAT(EnvScore, "0.00") & " — " & Meaning)
+		displayFolder: BO1
+		lineageTag: 6d1343a2-6c79-535e-a3d6-d1d6ad4dfccc
+
+	measure 'ML Pattern Hover' =
+			VAR CurrCol = [Total Collisions]
+			VAR EnvRisk = [Avg Env Risk Score]
+			VAR OutShare = [DBSCAN Outlier Share %]
+			VAR OutCnt = [DBSCAN Outlier Crashes]
+			VAR TopScenTbl = TOPN(1, FILTER(VALUES('ML_BO1_Crash_Scenario'[scenario_name]), 'ML_BO1_Crash_Scenario'[scenario_name] <> "Unclassified (Incomplete)" && [Total Collisions] > 0), [Total Collisions], DESC)
+			VAR TopScen = MAXX(TopScenTbl, 'ML_BO1_Crash_Scenario'[scenario_name])
+			VAR TopScenPct = DIVIDE(MAXX(TopScenTbl, [Total Collisions]), [Classified Scenario Collisions], 0)
+			VAR TopArchTbl = TOPN(1, FILTER(VALUES('ML_BO1_Network_Archetype'[network_archetype]), 'ML_BO1_Network_Archetype'[network_archetype] <> "Unknown" && [Total Collisions] > 0), [Total Collisions], DESC)
+			VAR TopArch = MAXX(TopArchTbl, 'ML_BO1_Network_Archetype'[network_archetype])
+			VAR TopArchPct = DIVIDE(MAXX(TopArchTbl, [Total Collisions]), CurrCol, 0)
+			RETURN
+			IF(ISBLANK(CurrCol) || CurrCol = 0, "No crashes in selection.",
+			"ML Profile: Main scenario is " & IF(ISBLANK(TopScen), "Mixed", TopScen & " (" & FORMAT(TopScenPct, "0%") & ")") &
+			" | Road profile: " & IF(ISBLANK(TopArch), "Mixed", TopArch & " (" & FORMAT(TopArchPct, "0%") & ")") &
+			" | Hazard score: " & FORMAT(EnvRisk, "0.00") & "/4 with " & FORMAT(OutCnt, "#,##0") & " extreme multi-hazard crashes (" & FORMAT(OutShare, "0.0%") & ")."
+			)
+		displayFolder: BO1
+		lineageTag: f03a2169-7e6e-544c-9ea3-9f62992ef04a
+
+	measure 'Conclusion: Lighting Risk' =
+			VAR ValidTbl = FILTER(VALUES('Dim_Conditions'[light_conditions_desc]), 'Dim_Conditions'[light_conditions_desc] <> "Data missing or out of range" && 'Dim_Conditions'[light_conditions_desc] <> "Unknown" && [Total Collisions] >= 100)
+			VAR TopTbl = TOPN(1, ValidTbl, [Severity Rate % (Collisions)], DESC)
+			VAR TopLbl = MAXX(TopTbl, 'Dim_Conditions'[light_conditions_desc])
+			VAR TopSev = MAXX(TopTbl, [Severity Rate % (Collisions)])
+			VAR DaySev = CALCULATE([Severity Rate % (Collisions)], 'Dim_Conditions'[light_conditions_desc] = "Daylight")
+			VAR EnvScore = CALCULATE([Avg Env Risk Score], FILTER(VALUES('Dim_Conditions'[light_conditions_desc]), 'Dim_Conditions'[light_conditions_desc] = TopLbl))
+			RETURN IF(ISBLANK(TopLbl), "Select wider conditions to compare lighting risk.",
+			TopLbl & " leads severity (" & FORMAT(TopSev, "0.0%") & " vs " & FORMAT(DaySev, "0.0%") & " daylight; hazard " & FORMAT(EnvScore, "0.0") & "/4).")
+		displayFolder: BO1
+		lineageTag: f21e3ba4-25af-5c78-9a74-22a720e41446
+
+	measure 'Conclusion: Surface Risk' =
+			VAR ValidTbl = FILTER(VALUES('Dim_Conditions'[road_surface_conditions_desc]), NOT ('Dim_Conditions'[road_surface_conditions_desc] IN {"Unknown", "unknown (self reported)", "Data missing or out of range"}) && [Total Collisions] >= 100)
+			VAR TopTbl = TOPN(1, ValidTbl, [Severity Rate % (Collisions)], DESC)
+			VAR TopLbl = MAXX(TopTbl, 'Dim_Conditions'[road_surface_conditions_desc])
+			VAR TopSev = MAXX(TopTbl, [Severity Rate % (Collisions)])
+			VAR DrySev = CALCULATE([Severity Rate % (Collisions)], 'Dim_Conditions'[road_surface_conditions_desc] = "Dry")
+			RETURN IF(ISBLANK(TopLbl), "Select wider conditions to compare road surfaces.",
+			TopLbl & " carries top severity (" & FORMAT(TopSev, "0.0%") & " vs " & FORMAT(DrySev, "0.0%") & " dry); <100-crash outliers excluded.")
+		displayFolder: BO1
+		lineageTag: e86d2a6b-7182-5500-b28b-0929b9585950
+
+	measure 'Conclusion: Weather Risk' =
+			VAR ValidTbl = FILTER(VALUES('Dim_Conditions'[weather_conditions_desc]), NOT ('Dim_Conditions'[weather_conditions_desc] IN {"Unknown", "Data missing or out of range"}) && [Total Collisions] >= 100)
+			VAR TopTbl = TOPN(1, ValidTbl, [Severity Rate % (Collisions)], DESC)
+			VAR TopLbl = MAXX(TopTbl, 'Dim_Conditions'[weather_conditions_desc])
+			VAR TopSev = MAXX(TopTbl, [Severity Rate % (Collisions)])
+			VAR OutPct = [DBSCAN Outlier Share %]
+			RETURN IF(ISBLANK(TopLbl), "Select wider conditions to compare weather risk.",
+			TopLbl & " shows highest severity (" & FORMAT(TopSev, "0.0%") & "); DBSCAN multi-hazard rate = " & FORMAT(OutPct, "0.0%") & ".")
+		displayFolder: BO1
+		lineageTag: 2cd52f70-041a-5ab1-a816-9a130d555444
+
+	measure 'Conclusion: Env Trend' =
+			VAR YrMin = MIN('Dim_Date'[year])
+			VAR YrMax = MAX('Dim_Date'[year])
+			VAR NightMax = CALCULATE([Night share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = YrMax)
+			VAR WetMax = CALCULATE([Wet-road share %], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = YrMax)
+			VAR EnvMax = CALCULATE([Avg Env Risk Score], REMOVEFILTERS('Dim_Date'[year]), 'Dim_Date'[year] = YrMax)
+			RETURN IF(ISBLANK(YrMax), "No yearly environmental trend available.",
+			"In " & YrMax & " (" & YrMin & "–" & YrMax & " window), " & FORMAT(NightMax, "0.0%") & " of crashes occurred at night and " & FORMAT(WetMax, "0.0%") & " on wet roads (hazard score " & FORMAT(EnvMax, "0.00") & "/4).")
+		displayFolder: BO1
+		lineageTag: 6ff23770-bf64-55a3-bb71-55667a94a266
+
+	measure 'Conclusion: Light Surface Matrix' =
+			VAR OutCnt = [DBSCAN Outlier Crashes]
+			VAR EnvScore = [Avg Env Risk Score]
+			RETURN IF(ISBLANK([Total Collisions]), "No Light × Surface matrix data selected.",
+			"Darkness + wet/frost boosts crash severity (avg hazard " & FORMAT(EnvScore, "0.00") & "/4; " & FORMAT(OutCnt, "#,##0") & " extreme outliers). Grey = <100 crashes.")
+		displayFolder: BO1
+		lineageTag: 96bd5212-d56e-5b27-a57f-a1e2bd61f464
+
+	/// BO2: share of casualties killed or seriously injured (renamed from "Severity Rate" because BO4 already has a measure with that name).
+	measure 'BO2 Severity Rate' = DIVIDE ( [Adjusted KSI], [Casualties] )
+		formatString: 0.0%
+		displayFolder: BO2
+		lineageTag: 464b828a-6f48-5369-99de-36cb5ff07bdf
+
+	measure 'BO2 National Severity Rate' = CALCULATE ( [BO2 Severity Rate], REMOVEFILTERS ( Dim_Location ) )
+		formatString: 0.0%
+		displayFolder: BO2
+		lineageTag: 5869f65b-407f-5197-a6b9-2532eb4a4afd
+
+	measure 'BO2 Risk Flag' =
+			VAR LocalRate = [BO2 Severity Rate]
+			VAR NationalRate = [BO2 National Severity Rate]
+			RETURN
+			    IF ( ISBLANK ( LocalRate ), BLANK (),
+			        IF ( LocalRate > 1.2 * NationalRate, -1,
+			            IF ( LocalRate >= 0.8 * NationalRate, 0, 1 ) ) )
+		formatString: 0
+		displayFolder: BO2
+		lineageTag: 380fee3b-f086-5181-9434-4063b54da6b0
+
+	measure 'BO2 Risk Color' = SWITCH ( [BO2 Risk Flag], -1, "#E74C3C", 0, "#F4C430", 1, "#2E9E5B", BLANK () )
+		displayFolder: BO2
+		lineageTag: 2c1a9e4e-5c23-5b83-b317-818658cc32f5
+
+	/// BO2: regional risk score 0-100 = 50% volume (adjusted KSI) + 50% severity rate, min-max scaled over local authorities with 50+ casualties.
+	measure 'Risk Score' =
+			VAR T = FILTER ( ALL ( Dim_Location[local_authority_name] ), [Casualties] >= 50 )
+			VAR minK = MINX ( T, [Adjusted KSI] )
+			VAR maxK = MAXX ( T, [Adjusted KSI] )
+			VAR minS = MINX ( T, [BO2 Severity Rate] )
+			VAR maxS = MAXX ( T, [BO2 Severity Rate] )
+			RETURN
+			IF ( [Casualties] >= 50,
+			    100 * ( 0.5 * DIVIDE ( [Adjusted KSI] - minK, maxK - minK )
+			          + 0.5 * DIVIDE ( [BO2 Severity Rate] - minS, maxS - minS ) ) )
+		formatString: 0.0
+		displayFolder: BO2
+		lineageTag: 1df3c77b-e419-5a23-a33a-3f321934a61c
+
+	measure 'KSI Known LSOA' = IF ( SELECTEDVALUE ( Dim_Location[lsoa_of_accident_location] ) = "-1", BLANK (), [Adjusted KSI] )
+		formatString: #,0
+		displayFolder: BO2
+		lineageTag: 99f3e0dc-898f-5f35-88fa-a73938a6087e
+
+	/// BO2 story box, page 1
+	measure 'Story Where' =
+			VAR T = TOPN ( 1, VALUES ( Dim_Location[local_authority_name] ), [Adjusted KSI] )
+			VAR la = MAXX ( T, Dim_Location[local_authority_name] )
+			VAR k = MAXX ( T, [Adjusted KSI] )
+			VAR top10 = SUMX ( TOPN ( 10, VALUES ( Dim_Location[local_authority_name] ), [Adjusted KSI] ), [Adjusted KSI] )
+			VAR sh = DIVIDE ( top10, [Adjusted KSI] )
+			RETURN
+			"Over the selected period, " & FORMAT ( [Adjusted KSI], "#,0" ) & " people were killed or seriously injured on British roads, including " & FORMAT ( [Fatalities], "#,0" ) & " deaths. " & la & " has the most (" & FORMAT ( k, "#,0" ) & "). The 10 worst local authorities account for " & FORMAT ( sh, "0%" ) & " of the total" & IF ( sh >= 0.25, ", so a few areas concentrate a large part of the harm.", ": harm is spread across the whole country, so a ranked list of areas is needed to decide where to act first." )
+		displayFolder: BO2
+		lineageTag: cbb18237-f120-50bd-b23d-e6d756f81396
+
+	/// BO2 story box, page 3
+	measure 'Story Risk' =
+			VAR T = TOPN ( 1, FILTER ( VALUES ( Dim_Location[local_authority_name] ), NOT ISBLANK ( [Risk Score] ) ), [Risk Score] )
+			VAR la = MAXX ( T, Dim_Location[local_authority_name] )
+			VAR s = MAXX ( T, [Risk Score] )
+			VAR nHigh = COUNTROWS ( FILTER ( VALUES ( Dim_Location[local_authority_name] ), [Risk Score] >= 50 ) )
+			VAR nAbove = COUNTROWS ( FILTER ( VALUES ( Dim_Location[local_authority_name] ), [Casualties] >= 50 && [BO2 Severity Rate] > [BO2 National Severity Rate] ) )
+			RETURN
+			la & " is the highest-risk local authority (score " & FORMAT ( s, "0.0" ) & " / 100). " & FORMAT ( nHigh, "0" ) & " local authorities score 50 or more: this is where road improvements save the most lives. " & FORMAT ( nAbove, "0" ) & " local authorities have a severity rate above the national average of " & FORMAT ( [BO2 National Severity Rate], "0.0%" ) & " (areas with fewer than 50 casualties are left out)."
+		displayFolder: BO2
+		lineageTag: 44006b27-d274-56c1-bd95-415fa52a7fc0
+
+	/// BO2 story box, page 2
+	measure 'Story Deprivation' =
+			VAR most = CALCULATE ( [BO2 Severity Rate], Dim_Casualty[Deprivation group] = "1-3 Most deprived" )
+			VAR least = CALCULATE ( [BO2 Severity Rate], Dim_Casualty[Deprivation group] = "8-10 Least deprived" )
+			VAR kMost = CALCULATE ( [Adjusted KSI], Dim_Casualty[Deprivation group] = "1-3 Most deprived" )
+			VAR kKnown = CALCULATE ( [Adjusted KSI], Dim_Casualty[Deprivation group] IN { "1-3 Most deprived", "4-7 Middle", "8-10 Least deprived" } )
+			RETURN
+			"People living in the 30% most deprived areas make up " & FORMAT ( DIVIDE ( kMost, kKnown ), "0%" ) & " of those killed or seriously injured (where deprivation is known), against a fair share of 30%. Their severity rate is " & FORMAT ( most, "0.0%" ) & ", against " & FORMAT ( least, "0.0%" ) & " for the least deprived. " & IF ( DIVIDE ( kMost, kKnown ) > 0.3, "Deprived communities are over-represented among serious casualties, so targeted investment there is justified.", "Deprived communities are not over-represented among serious casualties." )
+		displayFolder: BO2
+		lineageTag: 38cd1e8c-ee25-5f7f-a000-aa0f174a7c81
+
+	/// BO2 story box, page 4
+	measure 'Story Urban Rural' =
+			VAR r = CALCULATE ( [BO2 Severity Rate], Dim_Location[urban_rural] = "Rural" )
+			VAR u = CALCULATE ( [BO2 Severity Rate], Dim_Location[urban_rural] = "Urban" )
+			VAR kr = CALCULATE ( [Adjusted KSI], Dim_Location[urban_rural] = "Rural" )
+			VAR cr = CALCULATE ( [Casualties], Dim_Location[urban_rural] = "Rural" )
+			RETURN
+			"Rural areas account for " & FORMAT ( DIVIDE ( kr, [Adjusted KSI] ), "0%" ) & " of people killed or seriously injured, but only " & FORMAT ( DIVIDE ( cr, [Casualties] ), "0%" ) & " of all casualties. A casualty in a rural area has a " & FORMAT ( r, "0.0%" ) & " chance of being killed or seriously injured, against " & FORMAT ( u, "0.0%" ) & " in urban areas" & IF ( r > u, ": rural crashes are " & FORMAT ( DIVIDE ( r, u ), "0.0" ) & " times more likely to be severe.", "." )
+		displayFolder: BO2
+		lineageTag: fb76238e-d673-59e1-bbe6-c9ec54c58e43
+
+	/// BO2 story box, page 5
+	measure 'Story Neighbourhoods' =
+			VAR L = FILTER ( VALUES ( Dim_Location[lsoa_of_accident_location] ), Dim_Location[lsoa_of_accident_location] <> "-1" && [Casualties] > 0 )
+			VAR T = TOPN ( 1, L, [Adjusted KSI] )
+			VAR code = MAXX ( T, Dim_Location[lsoa_of_accident_location] )
+			VAR k = MAXX ( T, [Adjusted KSI] )
+			VAR la = CALCULATE ( MAX ( Dim_Location[local_authority_name] ), Dim_Location[lsoa_of_accident_location] = code )
+			VAR top20 = SUMX ( TOPN ( 20, L, [Adjusted KSI] ), [Adjusted KSI] )
+			RETURN
+			"Out of " & FORMAT ( COUNTROWS ( L ), "#,0" ) & " neighbourhoods (LSOAs) with casualties, the most dangerous is " & code & " in " & la & ", with " & FORMAT ( k, "#,0" ) & " people killed or seriously injured. The 20 worst neighbourhoods together total " & FORMAT ( top20, "#,0" ) & ": fixing a few precise places is a fast way to save lives."
+		displayFolder: BO2
+		lineageTag: 7bc8c72c-3ba9-56c3-8154-1102008e1e38
+
+	column collision_index
+		dataType: string
+		lineageTag: 8ea8f4e0-60ae-41ea-a65b-f766cd40e00b
+		summarizeBy: none
+		sourceColumn: collision_index
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 9860faf9-c504-4071-bd4b-c3382983c498
+		summarizeBy: none
+		sourceColumn: time_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column location_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 54d4cb10-205f-47ae-9500-69810dee51e0
+		summarizeBy: none
+		sourceColumn: location_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column road_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 390cdf72-ef04-4c77-a6b2-6e72699ccfc8
+		summarizeBy: none
+		sourceColumn: road_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column conditions_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 69279b3c-13d4-43b3-8115-8a137a570456
+		summarizeBy: none
+		sourceColumn: conditions_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 289a0d21-cef6-45df-b819-da1cd48bbc81
+		summarizeBy: none
+		sourceColumn: severity_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column collision_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 8044311a-eb31-49ab-aa4d-4e53259f5b02
+		summarizeBy: sum
+		sourceColumn: collision_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column number_of_vehicles
+		dataType: int64
+		formatString: 0
+		lineageTag: d3590777-ce29-48f9-bf67-c05eff395706
+		summarizeBy: sum
+		sourceColumn: number_of_vehicles
+
+		annotation SummarizationSetBy = Automatic
+
+	column number_of_casualties
+		dataType: int64
+		formatString: 0
+		lineageTag: 7bc74806-5934-4aa8-b633-0dcbee4d3074
+		summarizeBy: sum
+		sourceColumn: number_of_casualties
+
+		annotation SummarizationSetBy = Automatic
+
+	column collision_adjusted_severity_serious
+		dataType: double
+		lineageTag: c2a0b02f-f115-4ee4-a664-8a9795f0df38
+		summarizeBy: sum
+		sourceColumn: collision_adjusted_severity_serious
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column collision_adjusted_severity_slight
+		dataType: double
+		lineageTag: 6f78c86c-7359-443c-a5ad-e172438ece40
+		summarizeBy: sum
+		sourceColumn: collision_adjusted_severity_slight
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column police_attended
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 83d37777-b61c-4408-9096-0c01d16c48cd
+		summarizeBy: none
+		sourceColumn: police_attended
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_covid_year
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d27c3285-570c-4297-b695-ddce2e2026db
+		summarizeBy: none
+		sourceColumn: is_covid_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		lineageTag: 26351678-3f6e-4359-b2d8-937de3a9f46d
+		summarizeBy: sum
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude
+		dataType: double
+		lineageTag: 320f1859-9984-4596-8fe6-3fb8f2620ffa
+		summarizeBy: sum
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column location_easting_osgr
+		dataType: int64
+		formatString: 0
+		lineageTag: 245f29c0-3761-4d57-91f5-6457d6698db4
+		summarizeBy: sum
+		sourceColumn: location_easting_osgr
+
+		annotation SummarizationSetBy = Automatic
+
+	column location_northing_osgr
+		dataType: int64
+		formatString: 0
+		lineageTag: 908dd639-a47f-41c3-9e5d-7c18364c4d36
+		summarizeBy: sum
+		sourceColumn: location_northing_osgr
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Collision = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_Fact_Collision = Source{[Schema="dbo",Item="Fact_Collision"]}[Data]
+				in
+				    dbo_Fact_Collision
+
+	annotation PBI_ResultType = Table
+

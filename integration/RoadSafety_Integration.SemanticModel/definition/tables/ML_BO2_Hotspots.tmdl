@@ -1,0 +1,189 @@
+/// ML output of BO2 (bo2_dbscan.py): one row per DBSCAN hotspot (black spot) with its centroid, radius and KSI count.
+table ML_BO2_Hotspots
+	lineageTag: 4163820a-ad89-54f7-91a1-cfe9e6416ad4
+
+	column hotspot_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e36effe9-f20d-5af6-a064-414b99164393
+		summarizeBy: none
+		sourceColumn: hotspot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column centroid_lat
+		dataType: double
+		lineageTag: 0896550c-548d-5bf0-b6a1-5c2d41b707b4
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: centroid_lat
+
+		annotation SummarizationSetBy = Automatic
+
+	column centroid_lon
+		dataType: double
+		lineageTag: 7951bfbe-6a92-51ca-ab5a-56705ac49738
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: centroid_lon
+
+		annotation SummarizationSetBy = Automatic
+
+	column ksi_collisions
+		dataType: int64
+		formatString: 0
+		lineageTag: 21ea1724-3735-5311-b5fd-47959224e122
+		summarizeBy: none
+		sourceColumn: ksi_collisions
+
+		annotation SummarizationSetBy = Automatic
+
+	column fatal_collisions
+		dataType: int64
+		formatString: 0
+		lineageTag: b4728477-19d7-5f2d-af8e-139e22905b73
+		summarizeBy: none
+		sourceColumn: fatal_collisions
+
+		annotation SummarizationSetBy = Automatic
+
+	column casualties
+		dataType: int64
+		formatString: 0
+		lineageTag: 674cb6c2-f2ed-586b-b8bb-07c6ffd7ee59
+		summarizeBy: none
+		sourceColumn: casualties
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 6bb55332-82b2-5ed8-8137-55ceff295bd9
+		summarizeBy: none
+		sourceColumn: first_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_year
+		dataType: int64
+		formatString: 0
+		lineageTag: d99bfe1d-b9c1-500f-b5db-6fa37c6304eb
+		summarizeBy: none
+		sourceColumn: last_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column main_location_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 7f23707b-14ac-547b-a636-c0d3bc369d2d
+		summarizeBy: none
+		sourceColumn: main_location_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column radius_m
+		dataType: double
+		lineageTag: 5a34cf11-dad0-5a45-b255-3b6e2c1b50d3
+		summarizeBy: none
+		sourceColumn: radius_m
+
+		annotation SummarizationSetBy = Automatic
+
+	column ksi_per_km2
+		dataType: double
+		lineageTag: eaa8ffbc-9430-5ff5-8c05-7c3da9b5ad5f
+		summarizeBy: none
+		sourceColumn: ksi_per_km2
+
+		annotation SummarizationSetBy = Automatic
+
+	column fatal_share
+		dataType: double
+		lineageTag: fd4b0151-405c-52bd-aa5a-ce4dbae9fb43
+		summarizeBy: none
+		sourceColumn: fatal_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column hotspot_label
+		dataType: string
+		lineageTag: 90539496-3929-5e60-8a4f-bf708497c4c8
+		summarizeBy: none
+		sourceColumn: hotspot_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column rank
+		dataType: int64
+		formatString: 0
+		lineageTag: b4caf3cf-9b3c-591e-acdd-d85f82988eb2
+		summarizeBy: none
+		sourceColumn: rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_ksi_collisions
+		dataType: int64
+		formatString: 0
+		lineageTag: 1d57da3a-e52f-58ec-a510-20d1e7261fb9
+		summarizeBy: none
+		sourceColumn: total_ksi_collisions
+
+		annotation SummarizationSetBy = Automatic
+
+	column noise_share
+		dataType: double
+		lineageTag: c8c1bb33-2571-548b-bf05-22685da29144
+		summarizeBy: none
+		sourceColumn: noise_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column silhouette
+		dataType: double
+		lineageTag: 67718c0e-d58b-5194-bae9-f76b8c02c108
+		summarizeBy: none
+		sourceColumn: silhouette
+
+		annotation SummarizationSetBy = Automatic
+
+	column eps_m
+		dataType: int64
+		formatString: 0
+		lineageTag: 20a75dfb-6118-5287-bd7e-937ba0f1f40e
+		summarizeBy: none
+		sourceColumn: eps_m
+
+		annotation SummarizationSetBy = Automatic
+
+	column min_samples
+		dataType: int64
+		formatString: 0
+		lineageTag: 77663381-d174-529c-809b-6967f6d494e2
+		summarizeBy: none
+		sourceColumn: min_samples
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 3bc88a0b-97e1-55b2-8e62-e8bd7b969ad3
+		summarizeBy: none
+		sourceColumn: run_timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ML_BO2_Hotspots = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_ML_BO2_Hotspots = Source{[Schema="dbo",Item="ML_BO2_Hotspots"]}[Data]
+				in
+				    dbo_ML_BO2_Hotspots
+
+	annotation PBI_ResultType = Table
+

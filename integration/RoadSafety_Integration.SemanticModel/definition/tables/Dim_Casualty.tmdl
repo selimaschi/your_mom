@@ -1,0 +1,117 @@
+table Dim_Casualty
+	lineageTag: 144cbce5-5e75-5813-bda5-f97c219f23cd
+
+	column casualty_key
+		dataType: int64
+		lineageTag: c50d09c7-c6e3-592a-8808-448914d1e40d
+		summarizeBy: none
+		sourceColumn: casualty_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column casualty_class
+		dataType: string
+		lineageTag: 8de26e4c-c845-50e4-bd6c-f514970e197f
+		summarizeBy: none
+		sourceColumn: casualty_class
+
+		annotation SummarizationSetBy = Automatic
+
+	column casualty_type
+		dataType: string
+		lineageTag: 8d0b9acd-fb8a-5195-84a7-844cea767352
+		summarizeBy: none
+		sourceColumn: casualty_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column sex_of_casualty
+		dataType: string
+		lineageTag: f3aca090-8b1e-5192-bf66-5572a4baa49f
+		summarizeBy: none
+		sourceColumn: sex_of_casualty
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_band_of_casualty
+		dataType: string
+		lineageTag: 4f2ff5c0-48a1-57bd-814f-e563243c9cb7
+		summarizeBy: none
+		sourceColumn: age_band_of_casualty
+
+		annotation SummarizationSetBy = Automatic
+
+	column casualty_imd_decile
+		dataType: string
+		lineageTag: 1e9ebdc9-30ca-5e49-a6e4-add414fd0c03
+		summarizeBy: none
+		sourceColumn: casualty_imd_decile
+
+		annotation SummarizationSetBy = Automatic
+
+	column casualty_distance_banding
+		dataType: string
+		lineageTag: 2f58944c-8659-58b6-88aa-af68c5ca2dc2
+		summarizeBy: none
+		sourceColumn: casualty_distance_banding
+
+		annotation SummarizationSetBy = Automatic
+
+	column road_user_group = SWITCH(TRUE(), 'Dim_Casualty'[casualty_class] = "Pedestrian" || 'Dim_Casualty'[casualty_type] = "Pedestrian", "Pedestrian", 'Dim_Casualty'[casualty_type] = "Cyclist", "Cyclist", SEARCH("Motorcycle", 'Dim_Casualty'[casualty_type], 1, 0) > 0 || SEARCH("Electric motorcycle", 'Dim_Casualty'[casualty_type], 1, 0) > 0, "Motorcyclist", SEARCH("Car", 'Dim_Casualty'[casualty_type], 1, 0) > 0 || SEARCH("Taxi", 'Dim_Casualty'[casualty_type], 1, 0) > 0, "Car occupant", SEARCH("Bus", 'Dim_Casualty'[casualty_type], 1, 0) > 0 || SEARCH("Minibus", 'Dim_Casualty'[casualty_type], 1, 0) > 0 || 'Dim_Casualty'[casualty_type] = "Tram occupant", "Bus", SEARCH("Goods", 'Dim_Casualty'[casualty_type], 1, 0) > 0 || SEARCH("Van", 'Dim_Casualty'[casualty_type], 1, 0) > 0, "Goods vehicle", "Other")
+		dataType: string
+		lineageTag: 9d5ada11-4269-5470-bdb6-8557c0948aea
+		summarizeBy: none
+
+	column age_band_ordered = SWITCH('Dim_Casualty'[age_band_of_casualty], "0 - 5", "01 · 0–5", "6 - 10", "02 · 6–10", "11 - 15", "03 · 11–15", "16 - 20", "04 · 16–20", "21 - 25", "05 · 21–25", "26 - 35", "06 · 26–35", "36 - 45", "07 · 36–45", "46 - 55", "08 · 46–55", "56 - 65", "09 · 56–65", "66 - 75", "10 · 66–75", "Over 75", "11 · Over 75", "99 · Unknown")
+		dataType: string
+		lineageTag: 07f56944-9dc7-5e4a-926a-f0b66a8fbabe
+		summarizeBy: none
+
+	column imd_decile_ordered = SWITCH('Dim_Casualty'[casualty_imd_decile], "Most deprived 10%", "01 · Most deprived 10%", "More deprived 10-20%", "02 · More deprived 10–20%", "More deprived 20-30%", "03 · More deprived 20–30%", "More deprived 30-40%", "04 · More deprived 30–40%", "More deprived 40-50%", "05 · More deprived 40–50%", "Less deprived 40-50%", "06 · Less deprived 40–50%", "Less deprived 30-40%", "07 · Less deprived 30–40%", "Less deprived 20-30%", "08 · Less deprived 20–30%", "Less deprived 10-20%", "09 · Less deprived 10–20%", "Least deprived 10%", "10 · Least deprived 10%", "99 · Unknown")
+		dataType: string
+		lineageTag: b361018e-d90d-5e95-b07d-42f6d1c802c5
+		summarizeBy: none
+
+	/// BO2: deprivation (IMD) grouped in 3 bands. Works with the decoded labels of casualty_imd_decile used by BO1.
+	column 'Deprivation group' =
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( 'Dim_Casualty'[casualty_imd_decile] ), "Other",
+			    'Dim_Casualty'[casualty_imd_decile] IN { "Most deprived 10%", "More deprived 10-20%", "More deprived 20-30%", "1", "2", "3" }, "1-3 Most deprived",
+			    'Dim_Casualty'[casualty_imd_decile] IN { "More deprived 30-40%", "More deprived 40-50%", "Less deprived 40-50%", "Less deprived 30-40%", "4", "5", "6", "7" }, "4-7 Middle",
+			    'Dim_Casualty'[casualty_imd_decile] IN { "Less deprived 20-30%", "Less deprived 10-20%", "Least deprived 10%", "8", "9", "10" }, "8-10 Least deprived",
+			    "Other"
+			)
+		dataType: string
+		lineageTag: cf6cbe8a-cf95-584b-a6af-f0c9731043fe
+		summarizeBy: none
+
+	partition Dim_Casualty = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_Dim_Casualty = Source{[Schema="dbo",Item="Dim_Casualty"]}[Data],
+				    Dec_0 = Table.AddColumn(dbo_Dim_Casualty, "__dec_casualty_class", each if [casualty_class] = "1" then "Driver or rider" else if [casualty_class] = "2" then "Passenger" else if [casualty_class] = "3" then "Pedestrian" else [casualty_class], type text),
+				    Drop_0 = Table.RemoveColumns(Dec_0, {"casualty_class"}),
+				    Ren_0 = Table.RenameColumns(Drop_0, {{"__dec_casualty_class", "casualty_class"}}),
+				    Dec_1 = Table.AddColumn(Ren_0, "__dec_casualty_type", each if [casualty_type] = "0" then "Pedestrian" else if [casualty_type] = "1" then "Cyclist" else if [casualty_type] = "2" then "Motorcycle 50cc and under rider or passenger" else if [casualty_type] = "3" then "Motorcycle 125cc and under rider or passenger" else if [casualty_type] = "4" then "Motorcycle over 125cc and up to 500cc rider or  passenger" else if [casualty_type] = "5" then "Motorcycle over 500cc rider or passenger" else if [casualty_type] = "8" then "Taxi/Private hire car occupant" else if [casualty_type] = "9" then "Car occupant" else if [casualty_type] = "10" then "Minibus (8 - 16 passenger seats) occupant" else if [casualty_type] = "11" then "Bus or coach occupant (17 or more pass seats)" else if [casualty_type] = "16" then "Horse rider" else if [casualty_type] = "17" then "Agricultural vehicle occupant" else if [casualty_type] = "18" then "Tram occupant" else if [casualty_type] = "19" then "Van / Goods vehicle (3.5 tonnes mgw or under) occupant" else if [casualty_type] = "20" then "Goods vehicle (over 3.5t. and under 7.5t.) occupant" else if [casualty_type] = "21" then "Goods vehicle (7.5 tonnes mgw and over) occupant" else if [casualty_type] = "22" then "Mobility scooter rider" else if [casualty_type] = "23" then "Electric motorcycle rider or passenger / Personal Powered Transporter" else if [casualty_type] = "90" then "Other vehicle occupant" else if [casualty_type] = "97" then "Motorcycle - unknown cc rider or passenger" else if [casualty_type] = "98" then "Goods vehicle (unknown weight) occupant" else if [casualty_type] = "99" then "Unknown vehicle type (self rep only)" else if [casualty_type] = "103" then "Motorcycle - Scooter (1979-1998)" else if [casualty_type] = "104" then "Motorcycle (1979-1998)" else if [casualty_type] = "105" then "Motorcycle - Combination (1979-1998)" else if [casualty_type] = "106" then "Motorcycle over 125cc (1999-2004)" else if [casualty_type] = "108" then "Taxi (excluding private hire cars) (1979-2004)" else if [casualty_type] = "109" then "Car (including private hire cars) (1979-2004)" else if [casualty_type] = "110" then "Minibus/Motor caravan (1979-1998)" else if [casualty_type] = "113" then "Goods over 3.5 tonnes (1979-1998)" else if [casualty_type] = "-1" then "Data missing or out of range" else if [casualty_type] = "33" then "Unmapped code 33" else [casualty_type], type text),
+				    Drop_1 = Table.RemoveColumns(Dec_1, {"casualty_type"}),
+				    Ren_1 = Table.RenameColumns(Drop_1, {{"__dec_casualty_type", "casualty_type"}}),
+				    Dec_2 = Table.AddColumn(Ren_1, "__dec_sex_of_casualty", each if [sex_of_casualty] = "1" then "Male" else if [sex_of_casualty] = "2" then "Female" else if [sex_of_casualty] = "9" then "unknown (self reported)" else if [sex_of_casualty] = "-1" then "Data missing or out of range" else [sex_of_casualty], type text),
+				    Drop_2 = Table.RemoveColumns(Dec_2, {"sex_of_casualty"}),
+				    Ren_2 = Table.RenameColumns(Drop_2, {{"__dec_sex_of_casualty", "sex_of_casualty"}}),
+				    Dec_3 = Table.AddColumn(Ren_2, "__dec_age_band_of_casualty", each if [age_band_of_casualty] = "1" then "0 - 5" else if [age_band_of_casualty] = "2" then "6 - 10" else if [age_band_of_casualty] = "3" then "11 - 15" else if [age_band_of_casualty] = "4" then "16 - 20" else if [age_band_of_casualty] = "5" then "21 - 25" else if [age_band_of_casualty] = "6" then "26 - 35" else if [age_band_of_casualty] = "7" then "36 - 45" else if [age_band_of_casualty] = "8" then "46 - 55" else if [age_band_of_casualty] = "9" then "56 - 65" else if [age_band_of_casualty] = "10" then "66 - 75" else if [age_band_of_casualty] = "11" then "Over 75" else if [age_band_of_casualty] = "-1" then "Data missing or out of range" else [age_band_of_casualty], type text),
+				    Drop_3 = Table.RemoveColumns(Dec_3, {"age_band_of_casualty"}),
+				    Ren_3 = Table.RenameColumns(Drop_3, {{"__dec_age_band_of_casualty", "age_band_of_casualty"}}),
+				    Dec_4 = Table.AddColumn(Ren_3, "__dec_casualty_imd_decile", each if [casualty_imd_decile] = "1" then "Most deprived 10%" else if [casualty_imd_decile] = "2" then "More deprived 10-20%" else if [casualty_imd_decile] = "3" then "More deprived 20-30%" else if [casualty_imd_decile] = "4" then "More deprived 30-40%" else if [casualty_imd_decile] = "5" then "More deprived 40-50%" else if [casualty_imd_decile] = "6" then "Less deprived 40-50%" else if [casualty_imd_decile] = "7" then "Less deprived 30-40%" else if [casualty_imd_decile] = "8" then "Less deprived 20-30%" else if [casualty_imd_decile] = "9" then "Less deprived 10-20%" else if [casualty_imd_decile] = "10" then "Least deprived 10%" else if [casualty_imd_decile] = "-1" then "Data missing or out of range" else [casualty_imd_decile], type text),
+				    Drop_4 = Table.RemoveColumns(Dec_4, {"casualty_imd_decile"}),
+				    Ren_4 = Table.RenameColumns(Drop_4, {{"__dec_casualty_imd_decile", "casualty_imd_decile"}}),
+				    Dec_5 = Table.AddColumn(Ren_4, "__dec_casualty_distance_banding", each if [casualty_distance_banding] = "1" then "Collision occurred within 5km of casualties home postcode" else if [casualty_distance_banding] = "2" then "Collision occurred between 5.001 and 10km of casualties home postcode" else if [casualty_distance_banding] = "3" then "Collision occurred between 10.001 and 20km of casualties home postcode" else if [casualty_distance_banding] = "4" then "Collision occurred between 20.001 and 100km of casualties home postcode" else if [casualty_distance_banding] = "5" then "Collision occurred over 100km of casualties home postcode" else if [casualty_distance_banding] = "-1" then "Data missing or out of range" else [casualty_distance_banding], type text),
+				    Drop_5 = Table.RemoveColumns(Dec_5, {"casualty_distance_banding"}),
+				    Ren_5 = Table.RenameColumns(Drop_5, {{"__dec_casualty_distance_banding", "casualty_distance_banding"}})
+				in
+				    Ren_5
+
+	annotation PBI_ResultType = Table
+

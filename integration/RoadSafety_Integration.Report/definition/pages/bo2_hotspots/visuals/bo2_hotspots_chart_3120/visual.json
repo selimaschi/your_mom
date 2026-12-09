@@ -1,0 +1,315 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "bo2_hotspots_chart_3120",
+  "position": {
+    "x": 220,
+    "y": 148,
+    "z": 3,
+    "height": 412,
+    "width": 610,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "map",
+    "query": {
+      "queryState": {
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_BO2_Hotspot_Points"
+                    }
+                  },
+                  "Property": "Hotspot KSI Shown"
+                }
+              },
+              "queryRef": "ML_BO2_Hotspot_Points.Hotspot KSI Shown",
+              "nativeQueryRef": "Hotspot KSI Shown"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_BO2_Hotspot_Points"
+                    }
+                  },
+                  "Property": "Hotspot Area"
+                }
+              },
+              "queryRef": "ML_BO2_Hotspot_Points.Hotspot Area",
+              "nativeQueryRef": "Hotspot Area"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_BO2_Hotspot_Points"
+                    }
+                  },
+                  "Property": "Hotspot Deaths"
+                }
+              },
+              "queryRef": "ML_BO2_Hotspot_Points.Hotspot Deaths",
+              "nativeQueryRef": "Hotspot Deaths"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_BO2_Hotspots"
+                    }
+                  },
+                  "Property": "centroid_lon"
+                }
+              },
+              "queryRef": "Avg(ML_BO2_Hotspots.centroid_lon)",
+              "nativeQueryRef": "centroid_lon"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ML_BO2_Hotspots"
+                    }
+                  },
+                  "Property": "centroid_lat"
+                }
+              },
+              "queryRef": "Avg(ML_BO2_Hotspots.centroid_lat)",
+              "nativeQueryRef": "centroid_lat"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2B1B3D'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'DBSCAN hotspots of serious crashes (bubble size = collisions with someone killed or seriously injured)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#DED8E6'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "866587916446ac92a967",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ML_BO2_Hotspots"
+              }
+            },
+            "Property": "centroid_lat"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "9f4f59274f98fc19f18f",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ML_BO2_Hotspots"
+              }
+            },
+            "Property": "centroid_lon"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "94aec0dd1b6e8e07bdd2",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ML_BO2_Hotspot_Points"
+              }
+            },
+            "Property": "Hotspot KSI Shown"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "5bbe09ae34573967fefc",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ML_BO2_Hotspot_Points"
+              }
+            },
+            "Property": "Hotspot Area"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "e0e8dd40a0a04a493f09",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ML_BO2_Hotspot_Points"
+              }
+            },
+            "Property": "Hotspot Deaths"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

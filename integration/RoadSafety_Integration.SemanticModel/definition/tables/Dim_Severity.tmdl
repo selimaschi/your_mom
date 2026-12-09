@@ -1,0 +1,53 @@
+table Dim_Severity
+	lineageTag: 6758902e-0924-46e7-a81e-505cdcf57b51
+
+	column severity_key
+		dataType: int64
+		formatString: 0
+		lineageTag: f4dd72a2-b65d-4b67-8263-839688f4a2c9
+		summarizeBy: none
+		sourceColumn: severity_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity_code
+		dataType: string
+		lineageTag: 20fabde7-401f-47be-9e79-1aa530d5e6f4
+		summarizeBy: none
+		sourceColumn: severity_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity_label
+		dataType: string
+		lineageTag: 98e63a04-9775-4422-9058-385bcb018a77
+		summarizeBy: none
+		sourceColumn: severity_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column injury_based_flag
+		dataType: string
+		lineageTag: 7df6c2ff-fbb5-47b5-b7c7-377e6cbecf2c
+		summarizeBy: none
+		sourceColumn: injury_based_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	/// BO1: readable version of injury_based_flag.
+	column injury_based_label = SWITCH(TRIM(Dim_Severity[injury_based_flag]),"0","Based on severity reporting","1","Based on Injury code reporting","Unknown")
+		dataType: string
+		lineageTag: 7557ed43-4122-5009-acb9-113cd25ed0a8
+		summarizeBy: none
+
+	partition Dim_Severity = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_Dim_Severity = Source{[Schema="dbo",Item="Dim_Severity"]}[Data]
+				in
+				    dbo_Dim_Severity
+
+	annotation PBI_ResultType = Table
+

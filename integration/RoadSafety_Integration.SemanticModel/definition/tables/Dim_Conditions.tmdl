@@ -1,0 +1,124 @@
+table Dim_Conditions
+	lineageTag: 1e8197e3-db2f-4255-86ef-1c9c22c37fa9
+
+	column conditions_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 4a588fbf-7b12-4ad2-96ec-2659d67677eb
+		summarizeBy: none
+		sourceColumn: conditions_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column light_conditions
+		dataType: string
+		lineageTag: 72a15e84-cfdb-4f95-a0d4-57786c0b4bcb
+		summarizeBy: none
+		sourceColumn: light_conditions
+
+		annotation SummarizationSetBy = Automatic
+
+	column weather_conditions
+		dataType: string
+		lineageTag: 0363f374-3ffb-4114-adf4-f12a8a024a51
+		summarizeBy: none
+		sourceColumn: weather_conditions
+
+		annotation SummarizationSetBy = Automatic
+
+	column road_surface_conditions
+		dataType: string
+		lineageTag: 84b1106a-11d3-4ac6-9f46-6ef2471aa781
+		summarizeBy: none
+		sourceColumn: road_surface_conditions
+
+		annotation SummarizationSetBy = Automatic
+
+	column carriageway_hazards
+		dataType: string
+		lineageTag: fef68621-249c-44ab-98e9-f6426863a773
+		summarizeBy: none
+		sourceColumn: carriageway_hazards
+
+		annotation SummarizationSetBy = Automatic
+
+	column special_conditions_at_site
+		dataType: string
+		lineageTag: 006ae7a2-93a9-4163-8a33-225bd275074e
+		summarizeBy: none
+		sourceColumn: special_conditions_at_site
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weather = SWITCH(TRIM(Dim_Conditions[weather_conditions]),"1","Clear","2","Rain","3","Snow","4","Clear + high winds","5","Rain + high winds","6","Snow + high winds","7","Fog / mist","8","Other","Unknown")
+		lineageTag: 54154d26-93fd-400e-a1be-865cf462aabd
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Lighting = SWITCH(TRIM(Dim_Conditions[light_conditions]),"1","Daylight","4","Night, street lit","5","Night, street unlit","6","Night, no street lighting","7","Night, lighting unknown","Unknown")
+		lineageTag: ef9b5aeb-7a91-415d-af60-25b28394fcc7
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Road Surface' = SWITCH(TRIM(Dim_Conditions[road_surface_conditions]),"1","Dry","2","Wet / damp","3","Snow","4","Frost / ice","5","Flood","6","Oil / diesel","7","Mud","Unknown")
+		lineageTag: 1cdb399e-3528-4e69-9b22-00ef2b571c99
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column light_label = SWITCH(VALUE(Dim_Conditions[light_conditions]),1,"Daylight",4,"Darkness - lights lit",5,"Darkness - lights unlit",6,"Darkness - no lighting",7,"Darkness - lighting unknown","Unknown")
+		dataType: string
+		lineageTag: e145ab2a-ac7b-4fba-beae-9f0e9ef27676
+		sortByColumn: light_conditions
+
+	column weather_label = SWITCH(VALUE(Dim_Conditions[weather_conditions]),1,"Fine",2,"Raining",3,"Snowing",4,"Fine + high winds",5,"Raining + high winds",6,"Snowing + high winds",7,"Fog or mist",8,"Other","Unknown")
+		dataType: string
+		lineageTag: ef96d0b5-b0b1-4c1f-b1b5-bac4d3ea5fc0
+
+	column surface_label = SWITCH(VALUE(Dim_Conditions[road_surface_conditions]),1,"Dry",2,"Wet or damp",3,"Snow",4,"Frost or ice",5,"Flood over 3cm","Unknown")
+		dataType: string
+		lineageTag: d94cb63c-aab8-47f8-b5b4-9f87b65cd6c2
+
+	/// BO1: decoded text of light_conditions (the raw code column is kept for BO3/BO4).
+	column light_conditions_desc = SWITCH(TRIM(Dim_Conditions[light_conditions]), "1","Daylight", "4","Darkness - lights lit", "5","Darkness - lights unlit", "6","Darkness - no lighting", "7","Darkness - lighting unknown", "-1","Data missing or out of range", Dim_Conditions[light_conditions])
+		dataType: string
+		lineageTag: 42beaab2-fc13-54d4-a014-2238f752660e
+		summarizeBy: none
+
+	/// BO1: decoded text of weather_conditions (the raw code column is kept for BO3/BO4).
+	column weather_conditions_desc = SWITCH(TRIM(Dim_Conditions[weather_conditions]), "1","Fine no high winds", "2","Raining no high winds", "3","Snowing no high winds", "4","Fine + high winds", "5","Raining + high winds", "6","Snowing + high winds", "7","Fog or mist", "8","Other", "9","Unknown", "-1","Data missing or out of range", Dim_Conditions[weather_conditions])
+		dataType: string
+		lineageTag: 175cde71-0c32-5964-a6e7-9d19734db020
+		summarizeBy: none
+
+	/// BO1: decoded text of road_surface_conditions (the raw code column is kept for BO3/BO4).
+	column road_surface_conditions_desc = SWITCH(TRIM(Dim_Conditions[road_surface_conditions]), "1","Dry", "2","Wet or damp", "3","Snow", "4","Frost or ice", "5","Flood over 3cm. deep", "6","Oil or diesel", "7","Mud", "-1","Data missing or out of range", "9","unknown (self reported)", Dim_Conditions[road_surface_conditions])
+		dataType: string
+		lineageTag: 792c08bd-664e-5234-ba3f-4dcbf3061c85
+		summarizeBy: none
+
+	/// BO1: decoded text of carriageway_hazards (the raw code column is kept for BO3/BO4).
+	column carriageway_hazards_desc = SWITCH(TRIM(Dim_Conditions[carriageway_hazards]), "0","None", "11","Defective traffic signals", "12","Permanent road signing or markings defective or obscured or inadequate", "13","Roadworks", "14","Oil or diesel", "15","Mud", "16","Dislodged vehicle load in carriageway", "17","Other object in carriageway", "18","Involvement with previous collision", "19","Pedestrian in carriageway - not injured", "20","Any animal in carriageway (except ridden horse)", "21","Poor or defective road surface", "-1","Data missing or out of range", "99","unknown (self reported)", Dim_Conditions[carriageway_hazards])
+		dataType: string
+		lineageTag: 35e1a486-fe6d-5d45-bdba-6f7d1daeb321
+		summarizeBy: none
+
+	/// BO1: decoded text of special_conditions_at_site (the raw code column is kept for BO3/BO4).
+	column special_conditions_at_site_desc = SWITCH(TRIM(Dim_Conditions[special_conditions_at_site]), "0","None", "1","Auto traffic signal - out", "2","Auto signal part defective", "3","Road sign or marking defective or obscured", "4","Roadworks", "5","Road surface defective", "6","Oil or diesel", "7","Mud", "-1","Data missing or out of range", "9","unknown (self reported)", Dim_Conditions[special_conditions_at_site])
+		dataType: string
+		lineageTag: 683b577a-69a2-5089-ad55-450cc7ee076b
+		summarizeBy: none
+
+	partition Dim_Conditions = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_Dim_Conditions = Source{[Schema="dbo",Item="Dim_Conditions"]}[Data]
+				in
+				    dbo_Dim_Conditions
+
+	annotation PBI_ResultType = Table
+

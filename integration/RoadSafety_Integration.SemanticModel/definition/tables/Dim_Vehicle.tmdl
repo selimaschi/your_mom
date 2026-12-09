@@ -1,0 +1,90 @@
+table Dim_Vehicle
+	lineageTag: 0cccecb9-741e-4ef0-9e4f-94c1e462b8fa
+
+	column vehicle_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 41c03db1-697e-4e29-9586-91924c47f169
+		summarizeBy: none
+		sourceColumn: vehicle_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column towing_and_articulation
+		dataType: string
+		lineageTag: 70fab772-d369-400e-978b-62913d05908e
+		summarizeBy: none
+		sourceColumn: towing_and_articulation
+
+		annotation SummarizationSetBy = Automatic
+
+	column propulsion_code
+		dataType: string
+		lineageTag: 7513c124-8c9f-4a0e-a529-6f7f49a8befa
+		summarizeBy: none
+		sourceColumn: propulsion_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column generic_make_model
+		dataType: string
+		lineageTag: ab9025ff-997d-4613-bd53-3cd6f98beab1
+		summarizeBy: none
+		sourceColumn: generic_make_model
+
+		annotation SummarizationSetBy = Automatic
+
+	column escooter_flag
+		dataType: string
+		lineageTag: b597b248-e3fc-4eed-a50e-2b1b5c1682de
+		summarizeBy: none
+		sourceColumn: escooter_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_left_hand_drive
+		dataType: string
+		lineageTag: aa76b3db-3c45-4838-9d86-9ee2a651be23
+		summarizeBy: none
+		sourceColumn: vehicle_left_hand_drive
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_type
+		dataType: int64
+		formatString: 0
+		lineageTag: 6edb5aa2-a9f8-49a5-93d6-282c4e6e721a
+		summarizeBy: none
+		sourceColumn: categorie_vehicule
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Vehicle Type' = SWITCH(TRIM(Dim_Vehicle[vehicle_type]),"1","Bicycle","2","Motorcycle <=50cc","3","Motorcycle <=125cc","4","Motorcycle 125-500cc","5","Motorcycle >500cc","8","Taxi / ride-hailing","9","Car","10","Minibus","11","Bus / Coach","16","Horse","17","Agricultural vehicle","18","Tram","19","Van <=3.5t","20","HGV 3.5-7.5t","21","HGV >=7.5t","22","Mobility scooter","23","Electric motorcycle","33","Motorised e-scooter","90","Other","97","Motorcycle (cc unknown)","98","Goods vehicle (weight unknown)","Unknown")
+		lineageTag: f97aa013-ad33-4728-992d-cc548eec903e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Vehicle Group' = SWITCH(TRUE(),TRIM(Dim_Vehicle[vehicle_type]) IN {"9","8"},"Car",TRIM(Dim_Vehicle[vehicle_type]) IN {"2","3","4","5","23","97"},"Motorcycle",TRIM(Dim_Vehicle[vehicle_type])="1","Bicycle",TRIM(Dim_Vehicle[vehicle_type]) IN {"10","11"},"Bus / Coach",TRIM(Dim_Vehicle[vehicle_type]) IN {"19","20","21","98"},"Van / Heavy goods vehicle","Other")
+		lineageTag: e1571ec5-37fc-4a88-bb03-02eaf55f0fe7
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Vehicle = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_Dim_Vehicle = Source{[Schema="dbo",Item="Dim_Vehicle"]}[Data],
+				    #"Split Column by Delimiter" = Table.SplitColumn(dbo_Dim_Vehicle, "vehicle_type", Splitter.SplitTextByEachDelimiter({" "}, QuoteStyle.Csv, false), {"vehicle_type.1", "vehicle_type.2"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"vehicle_type.1", Int64.Type}, {"vehicle_type.2", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"vehicle_type.1", "categorie_vehicule"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{"vehicle_type.2"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,147 @@
+/// ML output of BO2 (bo2_dbscan.py): KSI collisions that belong to a DBSCAN hotspot. Rebuilt by the script, refreshed by Power BI.
+table ML_BO2_Hotspot_Points
+	lineageTag: a099704d-fe12-51da-a714-a9bcc70e651f
+
+	measure 'Hotspot KSI' = COUNTROWS ( ML_BO2_Hotspot_Points )
+		formatString: #,0
+		displayFolder: BO2
+		lineageTag: 2a14c764-0bfa-57b9-8e67-e407c6e72fa6
+
+	measure 'Hotspot Deaths' = SUM ( ML_BO2_Hotspot_Points[is_fatal] )
+		formatString: #,0
+		displayFolder: BO2
+		lineageTag: c505d53a-d2fa-5183-ae51-c0cb90f20d49
+
+	measure 'Hotspot KSI Shown' =
+			VAR v = [Hotspot KSI]
+			RETURN IF ( v >= [Min Hotspot KSI Value], v )
+		formatString: #,0
+		displayFolder: BO2
+		lineageTag: 63d28e80-57b9-5312-a163-c3220fe0af0a
+
+	measure 'Hotspot Area' =
+			VAR k = SELECTEDVALUE ( ML_BO2_Hotspots[main_location_key] )
+			RETURN IF ( NOT ISBLANK ( k ), LOOKUPVALUE ( Dim_Location[local_authority_name], Dim_Location[location_key], k ) )
+		displayFolder: BO2
+		lineageTag: a4f7e907-f78e-5ffb-b0e6-d9fb30eacf62
+
+	measure 'Hotspots Shown' = COUNTROWS ( FILTER ( VALUES ( ML_BO2_Hotspots[hotspot_id] ), [Hotspot KSI] >= [Min Hotspot KSI Value] ) ) + 0
+		formatString: #,0
+		displayFolder: BO2
+		lineageTag: c09d275b-fa98-5f01-8366-d16f325703f5
+
+	measure 'Story Hotspots' =
+			VAR thr = [Min Hotspot KSI Value]
+			VAR H = FILTER ( VALUES ( ML_BO2_Hotspots[hotspot_id] ), [Hotspot KSI] >= thr )
+			VAR n = COUNTROWS ( H )
+			VAR ksi = SUMX ( H, [Hotspot KSI] )
+			VAR deaths = SUMX ( H, [Hotspot Deaths] )
+			VAR T = TOPN ( 1, H, [Hotspot KSI] )
+			VAR hid = MAXX ( T, ML_BO2_Hotspots[hotspot_id] )
+			VAR topk = MAXX ( T, [Hotspot KSI] )
+			VAR area = CALCULATE ( [Hotspot Area], ML_BO2_Hotspots[hotspot_id] = hid )
+			VAR rad = CALCULATE ( MAX ( ML_BO2_Hotspots[radius_m] ), ML_BO2_Hotspots[hotspot_id] = hid )
+			RETURN
+			IF ( n = 0,
+			    "No hotspot reaches " & thr & " serious collisions for this selection: lower the minimum on the slider.",
+			    "DBSCAN found " & FORMAT ( n, "0" ) & " black spots with at least " & thr & " serious collisions (killed or seriously injured), " & FORMAT ( ksi, "#,0" ) & " collisions in total, " & FORMAT ( deaths + 0, "0" ) & " fatal. The worst is Hotspot " & hid & " in " & area & ": " & FORMAT ( topk, "0" ) & " serious collisions within " & FORMAT ( rad, "0" ) & " m. Fixing one junction there protects many people at once." )
+		displayFolder: BO2
+		lineageTag: fe39484b-fb9a-5cbf-91ed-5d1a3f01fe44
+
+	column collision_index
+		dataType: string
+		lineageTag: b820e48b-6c7c-58a3-9c49-3b801de78e20
+		summarizeBy: none
+		sourceColumn: collision_index
+
+		annotation SummarizationSetBy = Automatic
+
+	column hotspot_id
+		dataType: int64
+		formatString: 0
+		lineageTag: aff3ff84-5b7a-5d37-b2c0-be4180114f95
+		summarizeBy: none
+		sourceColumn: hotspot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 7edc731d-bbab-57f2-ad3c-fe8bf7ee4cd7
+		summarizeBy: none
+		sourceColumn: time_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column location_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 47f4bf4d-d05e-50a7-9476-a3163ada1244
+		summarizeBy: none
+		sourceColumn: location_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		lineageTag: 6acc33ad-bb0b-5aca-b5fc-7c8444060fa8
+		summarizeBy: none
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+	column longitude
+		dataType: double
+		lineageTag: 38ec6613-5f41-5e1d-8a9b-73c44da2f9c2
+		summarizeBy: none
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: f1e74a77-3aad-5f80-9fa1-6502b2f2d665
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_fatal
+		dataType: int64
+		formatString: 0
+		lineageTag: 9146a5d7-5b4c-5e5b-a27b-ccfbc969c031
+		summarizeBy: none
+		sourceColumn: is_fatal
+
+		annotation SummarizationSetBy = Automatic
+
+	column number_of_casualties
+		dataType: int64
+		formatString: 0
+		lineageTag: 2d6962c0-74e8-5f24-b50c-fe59221edf15
+		summarizeBy: none
+		sourceColumn: number_of_casualties
+
+		annotation SummarizationSetBy = Automatic
+
+	column dist_to_centre_m
+		dataType: double
+		lineageTag: d8520c38-989f-5009-a9f4-ba94ccfc73d7
+		summarizeBy: none
+		sourceColumn: dist_to_centre_m
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ML_BO2_Hotspot_Points = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_ML_BO2_Hotspot_Points = Source{[Schema="dbo",Item="ML_BO2_Hotspot_Points"]}[Data]
+				in
+				    dbo_ML_BO2_Hotspot_Points
+
+	annotation PBI_ResultType = Table
+

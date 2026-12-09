@@ -1,0 +1,209 @@
+local_authority_highway_current	kmeans_archetype	cah_archetype	network_archetype	pc1_urban_vru_vs_rural	pc2_night_weather
+E06000001	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.9359	-1.5829
+E06000002	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.0716	-1.6798
+E06000003	Urban Commuter & VRU	Rural, Wet-Road & Senior	Hybrid Boundary	0.1385	-0.8303
+E06000004	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.1925	-2.0928
+E06000005	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.7203	-1.306
+E06000006	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.7953	-1.3575
+E06000007	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.7845	-1.0988
+E06000008	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.1085	0.4416
+E06000009	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.1017	0.4889
+E06000010	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.7755	-0.5591
+E06000011	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-1.1694	-1.2072
+E06000012	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.7125	-1.1239
+E06000013	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.001	-0.3519
+E06000014	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.2707	-1.1352
+E06000015	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.3303	-0.3261
+E06000016	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.4232	1.944
+E06000017	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-2.4316	1.6931
+E06000018	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.734	0.1899
+E06000019	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-1.7157	-1.1405
+E06000020	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.7509	-2.5332
+E06000021	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.3218	-0.1899
+E06000022	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.5133	-0.9436
+E06000023	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.7557	-0.0604
+E06000024	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.5021	-1.0008
+E06000025	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.7783	-1.2761
+E06000026	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.5248	0.1985
+E06000027	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.1525	-0.1781
+E06000030	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.207	-0.2881
+E06000031	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.0074	-0.8812
+E06000032	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.6155	1.8643
+E06000033	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.4384	-0.8008
+E06000034	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.7287	-0.0408
+E06000035	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.709	-1.4491
+E06000036	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.9313	-1.3199
+E06000037	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.8355	-1.1729
+E06000038	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.2499	-0.2577
+E06000039	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.399	-0.5668
+E06000040	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.4429	-1.1948
+E06000041	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.2427	-2.287
+E06000042	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.2541	-0.6128
+E06000043	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.4454	0.1308
+E06000044	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.6647	-0.0725
+E06000045	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.8132	0.2249
+E06000046	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.5283	-0.9024
+E06000047	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-0.695	-1.2237
+E06000049	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.7312	-0.7121
+E06000050	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.1647	-2.0688
+E06000051	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-1.7312	-0.7643
+E06000052	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.9505	-0.508
+E06000054	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-1.1579	-0.9828
+E06000055	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.2639	-1.3668
+E06000056	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.5428	-0.143
+E06000057	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-2.4062	-1.3197
+E06000058	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.2728	-1.2296
+E06000059	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.5281	-1.2098
+E06000060	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.599	-1.1398
+E06000061	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	-0.1816	-0.42
+E06000062	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	-0.0562	0.6776
+E06000063	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.7051	-0.049
+E06000064	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.0478	0.5026
+E06000065	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-2.3109	-0.9856
+E06000066	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-1.7228	-0.9542
+E08000001	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.0826	0.5147
+E08000002	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.2269	-0.8452
+E08000003	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.4981	1.5214
+E08000004	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.0128	1.6007
+E08000005	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.1039	1.1145
+E08000006	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.1335	0.4045
+E08000007	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.4695	-0.174
+E08000008	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.7899	-0.0582
+E08000009	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.3023	-0.8808
+E08000010	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.7672	-0.1671
+E08000011	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.9483	-0.8898
+E08000012	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.4075	0.2187
+E08000013	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.5363	-1.3898
+E08000014	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.525	-1.7362
+E08000015	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.897	-1.972
+E08000017	Urban Commuter & VRU	Rural, Wet-Road & Senior	Hybrid Boundary	-0.2767	-0.7732
+E08000018	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-1.281	1.1026
+E08000021	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.5076	0.1164
+E08000022	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.8709	-2.1185
+E08000023	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.5294	-2.7226
+E08000024	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.0157	-0.951
+E08000025	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.585	2.0692
+E08000026	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.7216	0.3018
+E08000027	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.728	0.8926
+E08000028	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.5697	1.2845
+E08000029	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.6339	-0.4244
+E08000030	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.0042	0.1258
+E08000031	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.6127	0.2314
+E08000032	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	-0.114	1.5501
+E08000033	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-1.2379	1.4621
+E08000034	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	-0.3637	0.5888
+E08000035	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.4074	0.3965
+E08000036	Urban Commuter & VRU	Rural, Wet-Road & Senior	Hybrid Boundary	-0.1198	-0.0177
+E08000037	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.8569	-1.0944
+E08000038	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.9106	0.4517
+E08000039	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	-0.1542	1.4096
+E09000001	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	4.8324	-0.6708
+E09000002	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.1608	1.3028
+E09000003	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.5207	0.9274
+E09000004	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.1073	0.0514
+E09000005	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.1781	1.9492
+E09000006	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.4269	0.6432
+E09000007	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.6816	1.297
+E09000008	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.7047	0.9204
+E09000009	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.9079	1.5638
+E09000010	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.5191	1.6087
+E09000011	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.6035	1.4616
+E09000012	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.5625	2.0212
+E09000013	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.4517	0.728
+E09000014	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.1187	1.9936
+E09000015	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.3082	1.3531
+E09000016	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.7241	0.1352
+E09000017	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.9955	1.892
+E09000018	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.5253	0.8758
+E09000019	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.8021	0.8803
+E09000020	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.1471	1.1971
+E09000021	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.8498	-1.3467
+E09000022	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.4893	1.4704
+E09000023	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.0616	1.248
+E09000024	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.0923	-0.7215
+E09000025	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.6382	2.8082
+E09000026	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.0487	2.1711
+E09000027	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	1.8269	-0.9494
+E09000028	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.4887	1.3464
+E09000029	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.1781	-0.2463
+E09000030	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.4932	3.1185
+E09000031	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.8204	1.3817
+E09000032	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.7265	0.2895
+E09000033	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	3.0907	2.2342
+E10000003	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.502	-1.6139
+E10000007	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.8037	-0.208
+E10000008	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.8697	-0.6112
+E10000011	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.7009	-1.0489
+E10000012	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	-0.1311	-0.781
+E10000013	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.7979	-0.5403
+E10000014	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.2373	-0.8895
+E10000015	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.7176	-0.5595
+E10000016	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.0699	-0.8243
+E10000017	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.1103	0.1754
+E10000018	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.1608	0.5261
+E10000019	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-1.3407	-0.7554
+E10000020	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.7477	-1.5369
+E10000024	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	-0.3865	-1.3895
+E10000025	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.5607	-1.1909
+E10000028	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.4617	-0.4883
+E10000029	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.4161	-1.433
+E10000030	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	-0.1903	0.1334
+E10000031	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	-0.2586	-0.8886
+E10000032	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.5242	-0.5246
+E10000034	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.4735	-1.2421
+S12000005	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-0.8261	-0.5045
+S12000006	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.6924	0.7173
+S12000008	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.3425	-0.313
+S12000010	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.1047	-1.7078
+S12000011	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.803	-1.2938
+S12000013	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-4.9361	3.4992
+S12000014	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-2.0743	0.3019
+S12000017	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-4.8279	-0.4896
+S12000018	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.2836	1.7654
+S12000019	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.3329	-1.0897
+S12000020	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.4741	-0.5717
+S12000021	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.1624	-0.1908
+S12000023	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-5.6422	4.2775
+S12000026	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-5.078	0.179
+S12000027	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.9593	3.6487
+S12000028	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.1383	-0.8743
+S12000029	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-2.5559	0.3738
+S12000030	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.1954	0.3143
+S12000033	Urban Commuter & VRU	Rural, Wet-Road & Senior	Hybrid Boundary	0.0742	-0.1574
+S12000034	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-4.6995	-0.7653
+S12000035	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-5.6834	0.3441
+S12000036	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.858	-1.2809
+S12000038	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.6971	1.3631
+S12000039	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.0925	1.5604
+S12000040	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-2.0191	0.0257
+S12000041	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-2.4945	-0.881
+S12000042	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.4312	-1.1727
+S12000045	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.0036	0.0524
+S12000047	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.9353	-0.041
+S12000048	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.9874	-0.5411
+S12000049	Urban Commuter & VRU	Rural, Wet-Road & Senior	Hybrid Boundary	-0.2913	1.8152
+S12000050	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	-0.692	-0.1177
+W06000001	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.3319	-0.348
+W06000002	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-4.0617	0.3762
+W06000003	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-2.8723	-0.8436
+W06000004	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-2.3257	-2.1009
+W06000005	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.6784	-1.173
+W06000006	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.355	-0.6547
+W06000008	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-4.6784	1.3736
+W06000009	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.1529	-0.2368
+W06000010	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.4992	0.8026
+W06000011	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.2752	1.4951
+W06000012	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.9493	1.3128
+W06000013	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-1.299	0.2523
+W06000014	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-0.7235	-0.0762
+W06000015	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	0.4681	1.1674
+W06000016	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-2.291	2.6785
+W06000018	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.007	0.0385
+W06000019	Rural, Wet-Road & Senior	Urban Commuter & VRU	Hybrid Boundary	-1.6976	2.4078
+W06000020	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-1.2586	0.2132
+W06000021	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.1116	-0.6741
+W06000022	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	-0.3078	1.3716
+W06000023	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-4.5513	0.9699
+W06000024	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	Rural, Wet-Road & Senior	-3.4053	3.5571
+E06000053	Urban Commuter & VRU	Urban Commuter & VRU	Urban Commuter & VRU	2.7867	-11.0069
+-1	Unknown	Unknown	Unknown	0.0	0.0

@@ -1,0 +1,347 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 943.77857124097306,
+            "y": 1976.4952330335736
+          },
+          "nodeIndex": "Dim_Casualty",
+          "nodeLineageTag": "144cbce5-5e75-5813-bda5-f97c219f23cd",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1099.0566202055263,
+            "y": 835.22648508424027
+          },
+          "nodeIndex": "Dim_Conditions",
+          "nodeLineageTag": "1e8197e3-db2f-4255-86ef-1c9c22c37fa9",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 824.53480440034912,
+            "y": -50
+          },
+          "nodeIndex": "Dim_Date",
+          "nodeLineageTag": "cdf62cd6-99be-4a07-835d-796f4c63fec9",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1297.2206003912777,
+            "y": 482.9092340033169
+          },
+          "nodeIndex": "Dim_Driver",
+          "nodeLineageTag": "a1cf7f73-3c26-4291-9e31-08cff3c5d80d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1210.3808949043328,
+            "y": 1258.5262493044604
+          },
+          "nodeIndex": "Dim_Impact",
+          "nodeLineageTag": "da1e95a5-623a-4aa6-a29c-15b2a6d431d8",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 316.79074766924055,
+            "y": 826.92184690664794
+          },
+          "nodeIndex": "Dim_Location",
+          "nodeLineageTag": "c062265c-203a-49b9-a56b-4bb57e923a4a",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1385.8174533454221,
+            "y": 957.30877285083761
+          },
+          "nodeIndex": "Dim_Manoeuvre",
+          "nodeLineageTag": "b5fcd029-f820-4a7e-a37f-ed013efc4e59",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 658.25698831170757,
+            "y": 1943.2347851094594
+          },
+          "nodeIndex": "Dim_Position",
+          "nodeLineageTag": "6220ea85-359b-5d3f-94e3-f51731dc992e",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 771.42296377612774,
+            "y": 1590.1968623060482
+          },
+          "nodeIndex": "Dim_Road",
+          "nodeLineageTag": "7fef5871-c47c-471a-b1e5-c5b0e5a25f6e",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 200.58152844789606,
+            "y": 1178.0441903073843
+          },
+          "nodeIndex": "Dim_Severity",
+          "nodeLineageTag": "6758902e-0924-46e7-a81e-505cdcf57b51",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 887.63284092187746,
+            "y": 303.72338090170251
+          },
+          "nodeIndex": "Dim_Time",
+          "nodeLineageTag": "7fe73957-8045-430f-bb87-75c724743997",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1265.35584123089,
+            "y": 133.83895720118653
+          },
+          "nodeIndex": "Dim_Vehicle",
+          "nodeLineageTag": "0cccecb9-741e-4ef0-9e4f-94c1e462b8fa",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 487.3081632457754,
+            "y": 1378.3252131034064
+          },
+          "nodeIndex": "Fact_Casualty",
+          "nodeLineageTag": "64800109-91bd-43bd-8a42-ca073b582d90",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 602.60962629875087,
+            "y": 498.76782248708878
+          },
+          "nodeIndex": "Fact_Collision",
+          "nodeLineageTag": "d4f83328-2b88-46ab-a35e-ae2b32982691",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 813.5173306570947,
+            "y": 850.941785424388
+          },
+          "nodeIndex": "Fact_Vehicle",
+          "nodeLineageTag": "1640f636-f5a9-476e-8d31-724163e77dbd",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1619.8174533454221,
+            "y": 1013.2476165167864
+          },
+          "nodeIndex": "Forecast_Monthly",
+          "nodeLineageTag": "87f6c8b1-c3d8-446e-b277-3e998cf2829c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1903.8174533454221,
+            "y": 1063.2476165167864
+          },
+          "nodeIndex": "Lift Threshold",
+          "nodeLineageTag": "d386f19b-0178-4e8b-be2b-f6327fa977ee",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 1430.2840062612397
+          },
+          "nodeIndex": "ML_BO1_Crash_Scenario",
+          "nodeLineageTag": "346aa375-c675-5052-a367-74b851000961",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2187.8174533454221,
+            "y": 1039.2476165167864
+          },
+          "nodeIndex": "ML_BO1_Model_Summary",
+          "nodeLineageTag": "46ece427-6509-592c-a5a3-bd92b61c7214",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 316.49774641761394,
+            "y": 402.96191070623036
+          },
+          "nodeIndex": "ML_BO1_Network_Archetype",
+          "nodeLineageTag": "fecd0094-a07f-58cb-8486-5101e7f70ba2",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2471.8174533454221,
+            "y": 1013.2476165167864
+          },
+          "nodeIndex": "ML_BO4_Rules",
+          "nodeLineageTag": "aa3841be-7b19-427d-9cbf-4c2f130ca86b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2755.8174533454221,
+            "y": 1063.2476165167864
+          },
+          "nodeIndex": "Risk Threshold",
+          "nodeLineageTag": "c4425d98-c4cf-475f-ab5a-c034c9d95384",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3557.8174533454221,
+            "y": 1045.2476165167868
+          },
+          "nodeIndex": "Min Hotspot KSI",
+          "nodeLineageTag": "701d6d36-d8ea-5b60-be41-8b06d66b4c07",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3323.8174533454221,
+            "y": 957.24761651678682
+          },
+          "nodeIndex": "ML_BO2_Hotspot_Points",
+          "nodeLineageTag": "a099704d-fe12-51da-a714-a9bcc70e651f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3039.8174533454221,
+            "y": 957.24761651678682
+          },
+          "nodeIndex": "ML_BO2_Hotspots",
+          "nodeLineageTag": "4163820a-ad89-54f7-91a1-cfe9e6416ad4",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

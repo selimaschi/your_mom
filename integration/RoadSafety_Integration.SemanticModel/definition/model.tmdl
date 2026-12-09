@@ -1,0 +1,46 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Fact_Vehicle","Dim_Vehicle","Dim_Driver","Dim_Manoeuvre","Dim_Impact","Dim_Location","Dim_Road","Dim_Severity","Dim_Conditions","Dim_Time","Dim_Date","ML_BO4_Rules","Fact_Casualty","Fact_Collision","Forecast_Monthly","Dim_Casualty","Dim_Position","ML_BO1_Network_Archetype","ML_BO1_Crash_Scenario","ML_BO1_Model_Summary","ML_BO2_Hotspots","ML_BO2_Hotspot_Points","Ref_Codes","Ref_LocalAuthority","ServerName","StagingDatabase"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DateTableTemplate_255723e1-3ef1-4401-ad0b-276a705a4cda
+ref table Dim_Conditions
+ref table Dim_Date
+ref table Dim_Driver
+ref table Dim_Impact
+ref table Dim_Location
+ref table Dim_Manoeuvre
+ref table Dim_Road
+ref table Dim_Severity
+ref table Dim_Time
+ref table Dim_Vehicle
+ref table Fact_Vehicle
+ref table 'Lift Threshold'
+ref table LocalDateTable_9a807406-aab2-4415-bb6f-cec27377c0a0
+ref table ML_BO4_Rules
+ref table 'Risk Threshold'
+ref table Fact_Collision
+ref table Fact_Casualty
+ref table Forecast_Monthly
+ref table Dim_Casualty
+ref table Dim_Position
+ref table ML_BO1_Network_Archetype
+ref table ML_BO1_Crash_Scenario
+ref table ML_BO1_Model_Summary
+ref table ML_BO2_Hotspots
+ref table ML_BO2_Hotspot_Points
+ref table 'Min Hotspot KSI'
+ref table LocalDateTable_88ae7ddc-583b-4fdd-a7bf-687c60e07bed
+
+ref cultureInfo en-US
+

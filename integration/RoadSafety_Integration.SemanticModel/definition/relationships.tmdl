@@ -1,0 +1,162 @@
+relationship fa5dc4b1-caaf-4dd2-8756-6e087e8c9053
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Date.full_date
+	toColumn: LocalDateTable_9a807406-aab2-4415-bb6f-cec27377c0a0.Date
+
+relationship ec77c65c-8941-435f-80b4-d53304f7ace1
+	fromColumn: Fact_Vehicle.conditions_key
+	toColumn: Dim_Conditions.conditions_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 8398844d-664a-49b8-b300-a83c047363e5
+	fromColumn: Fact_Vehicle.driver_key
+	toColumn: Dim_Driver.driver_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 39159df2-1580-4dd3-bfb9-d44e36184398
+	fromColumn: Fact_Vehicle.impact_key
+	toColumn: Dim_Impact.impact_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 2bcec31d-01cb-4959-8307-1768b00147d6
+	fromColumn: Fact_Vehicle.location_key
+	toColumn: Dim_Location.location_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 8d22c403-cd4b-45ae-8734-6ec7c31aa85a
+	fromColumn: Fact_Vehicle.manoeuvre_key
+	toColumn: Dim_Manoeuvre.manoeuvre_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 6751c496-07c7-44cb-b72c-11bb65f50a2a
+	fromColumn: Fact_Vehicle.road_key
+	toColumn: Dim_Road.road_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 4ee3d4e2-3c9f-4057-a9b9-f9d0e74a94c4
+	fromColumn: Fact_Vehicle.severity_key
+	toColumn: Dim_Severity.severity_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship dfc8f27c-1984-4714-b55c-127d46da6b6d
+	fromColumn: Fact_Vehicle.time_key
+	toColumn: Dim_Time.time_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship e19a5d90-203e-408a-9850-d3623b9f99e6
+	fromColumn: Fact_Vehicle.vehicle_key
+	toColumn: Dim_Vehicle.vehicle_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 2fd317e2-e57d-4e3f-bba3-984d99ca23b1
+	fromColumn: Dim_Time.date_key
+	toColumn: Dim_Date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship da064c5c-1f29-42c5-a7f3-6ef971c4a29a
+	fromColumn: Fact_Casualty.conditions_key
+	toColumn: Dim_Conditions.conditions_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 0d10950a-c2eb-4eb5-85af-7344fad81f4f
+	fromColumn: Fact_Casualty.location_key
+	toColumn: Dim_Location.location_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 2c5477c3-ae7a-40f5-9ead-133b491e7db2
+	fromColumn: Fact_Casualty.road_key
+	toColumn: Dim_Road.road_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 17fe13a2-7168-46d7-93fd-193abf617941
+	fromColumn: Fact_Casualty.severity_key
+	toColumn: Dim_Severity.severity_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship edab18d0-65e3-4584-84e4-263a9ae64dae
+	fromColumn: Fact_Casualty.time_key
+	toColumn: Dim_Time.time_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 0ab12713-469c-4c35-9665-ef8c4f8f1cc6
+	fromColumn: Fact_Collision.conditions_key
+	toColumn: Dim_Conditions.conditions_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 826a41bf-b7f8-46f8-ad02-4c5cad859a1f
+	fromColumn: Fact_Collision.location_key
+	toColumn: Dim_Location.location_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 070e227f-8dcc-4fd5-9ebb-bdb16bfb453b
+	fromColumn: Fact_Collision.road_key
+	toColumn: Dim_Road.road_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 68f3a2ef-18fc-46bf-b809-f158e0d5e935
+	fromColumn: Fact_Collision.severity_key
+	toColumn: Dim_Severity.severity_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship bba6544a-a2fe-4385-b5e4-8a283ef62fd7
+	fromColumn: Fact_Collision.time_key
+	toColumn: Dim_Time.time_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 023f5756-884b-43d9-955b-885ff7414cee
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Forecast_Monthly.month_start
+	toColumn: LocalDateTable_88ae7ddc-583b-4fdd-a7bf-687c60e07bed.Date
+
+relationship 42bcbb7a-7588-51b2-84b9-d2c6a49cf4f2
+	fromColumn: Fact_Casualty.casualty_key
+	toColumn: Dim_Casualty.casualty_key
+
+relationship dd2e51b2-0dc9-5fe3-8aa4-2516b279033c
+	fromColumn: Fact_Casualty.position_key
+	toColumn: Dim_Position.position_key
+
+relationship 7f75b807-6da0-5019-ad01-0fb154e5d728
+	fromColumn: Fact_Collision.collision_index
+	toColumn: ML_BO1_Crash_Scenario.collision_index
+
+relationship 456287d2-54dc-55b6-a085-788f3305c276
+	fromColumn: Fact_Casualty.collision_index
+	toColumn: ML_BO1_Crash_Scenario.collision_index
+
+relationship 2cdac183-f7e2-59a9-a2cc-6f45aca0d03b
+	fromColumn: Dim_Location.local_authority_highway_current
+	toColumn: ML_BO1_Network_Archetype.local_authority_highway_current
+
+relationship 51fdbd28-eaa9-58d4-abae-985694b4006f
+	fromColumn: ML_BO2_Hotspot_Points.hotspot_id
+	toColumn: ML_BO2_Hotspots.hotspot_id
+
+relationship 8585078c-38bb-56bc-8e21-3cb4a76a8194
+	fromColumn: ML_BO2_Hotspot_Points.location_key
+	toColumn: Dim_Location.location_key
+
+relationship a05277c2-e37c-5395-b412-4c7a17f173f9
+	fromColumn: ML_BO2_Hotspot_Points.time_key
+	toColumn: Dim_Time.time_key
+

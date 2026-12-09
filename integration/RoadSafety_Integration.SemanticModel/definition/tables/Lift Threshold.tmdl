@@ -1,0 +1,18 @@
+table 'Lift Threshold'
+	lineageTag: d386f19b-0178-4e8b-be2b-f6327fa977ee
+
+	/// BO4 trigger (page 5): minimum lift of the association rules (1.50x to 4.00x). Disconnected table used by the slicer.
+	column 'Lift Threshold'
+		formatString: 0.00"x"
+		lineageTag: 88aa4e68-e262-43db-a43a-048a99b62cfd
+		summarizeBy: none
+		sourceColumn: [Lift Threshold]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Lift Threshold' = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(1.5, 4, 0.25), "Lift Threshold", [Value])
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,69 @@
+table Dim_Manoeuvre
+	lineageTag: b5fcd029-f820-4a7e-a37f-ed013efc4e59
+
+	column manoeuvre_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 32b4b2ed-7a1c-460f-8655-e69465572fbd
+		summarizeBy: none
+		sourceColumn: manoeuvre_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_manoeuvre
+		dataType: string
+		lineageTag: bff497a7-e92e-489f-832a-21a15d7efddb
+		summarizeBy: none
+		sourceColumn: vehicle_manoeuvre
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_direction_from
+		dataType: string
+		lineageTag: 3330c90c-9e06-4475-baa6-86d08d075688
+		summarizeBy: none
+		sourceColumn: vehicle_direction_from
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_direction_to
+		dataType: string
+		lineageTag: f11e2920-fc63-4f1d-9d9a-790dfd504053
+		summarizeBy: none
+		sourceColumn: vehicle_direction_to
+
+		annotation SummarizationSetBy = Automatic
+
+	column junction_location
+		dataType: string
+		lineageTag: 06ea17b1-df6e-4942-b3c9-b4aab666d651
+		summarizeBy: none
+		sourceColumn: junction_location
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_location_restricted_lane
+		dataType: string
+		lineageTag: f614f2db-0c60-4785-b39c-a79405d70ff8
+		summarizeBy: none
+		sourceColumn: vehicle_location_restricted_lane
+
+		annotation SummarizationSetBy = Automatic
+
+	column Maneuver = SWITCH(TRIM(Dim_Manoeuvre[vehicle_manoeuvre]),"1","Reversing","2","Parked","3","Waiting to go ahead","4","Slowing / stopping","5","Moving off","6","U-turn","7","Turning left","8","Waiting to turn left","9","Turning right","10","Waiting to turn right","11","Changing lane to left","12","Changing lane to right","13","Overtaking moving vehicle","14","Overtaking stationary vehicle","15","Overtaking on the right","19","Going straight","20","Parking","Unknown")
+		lineageTag: f36a2dd1-3cba-4c52-8ac0-68b6f142bbd3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Manoeuvre = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_Dim_Manoeuvre = Source{[Schema="dbo",Item="Dim_Manoeuvre"]}[Data]
+				in
+				    dbo_Dim_Manoeuvre
+
+	annotation PBI_ResultType = Table
+

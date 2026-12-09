@@ -1,0 +1,186 @@
+table Forecast_Monthly
+	lineageTag: 87f6c8b1-c3d8-446e-b277-3e998cf2829c
+
+	measure 'KSI Actual' = CALCULATE(SUM(Forecast_Monthly[actual]), Forecast_Monthly[metric] = "KSI")
+		formatString: #,0
+		lineageTag: 837247cc-1c38-4b9a-a517-cff0cad4a4e7
+
+	measure 'KSI Forecast' = CALCULATE(SUM(Forecast_Monthly[forecast]), Forecast_Monthly[metric] = "KSI", Forecast_Monthly[is_forecast] = TRUE())
+		formatString: #,0
+		lineageTag: 199dcb0b-da1d-4aaa-a2a0-e53613c6aa59
+
+	measure 'KSI Lower 95' = CALCULATE(SUM(Forecast_Monthly[lower_95]), Forecast_Monthly[metric] = "KSI", Forecast_Monthly[is_forecast] = TRUE())
+		formatString: #,0
+		lineageTag: b901d295-0eef-49f9-a48f-71d336a98799
+
+	measure 'KSI Upper 95' = CALCULATE(SUM(Forecast_Monthly[upper_95]), Forecast_Monthly[metric] = "KSI", Forecast_Monthly[is_forecast] = TRUE())
+		formatString: #,0
+		lineageTag: b76d9c1e-f283-4fb1-ab72-2d94c33491a8
+
+	measure 'KSI Forecast Next 12M' = CALCULATE(SUM(Forecast_Monthly[forecast]), Forecast_Monthly[metric] = "KSI", Forecast_Monthly[is_forecast] = TRUE())
+		formatString: #,0
+		lineageTag: 59214976-92cf-4940-8172-d7ef6cf0c26d
+
+	measure 'KSI Forecast MAPE' = CALCULATE(AVERAGE(Forecast_Monthly[mape_holdout]), Forecast_Monthly[metric] = "KSI")
+		formatString: 0.0%
+		lineageTag: 96b252ed-9aa6-4cd1-be05-f01f19e0908d
+
+	measure 'KSI Forecast vs Last 12M' =
+			VAR lastActual =
+			    CALCULATE(MAX(Forecast_Monthly[month_start]), Forecast_Monthly[is_forecast] = FALSE())
+			VAR last12 =
+			    CALCULATE(SUM(Forecast_Monthly[actual]), Forecast_Monthly[metric] = "KSI", Forecast_Monthly[is_forecast] = FALSE(), Forecast_Monthly[month_start] > EDATE(lastActual, -12))
+			RETURN
+			    DIVIDE([KSI Forecast Next 12M] - last12, last12)
+		formatString: +0.0%;-0.0%
+		lineageTag: 7bee95cd-dada-4174-9e46-f1e082cf1380
+
+	measure 'Collisions Actual' = CALCULATE(SUM(Forecast_Monthly[actual]), Forecast_Monthly[metric] = "Collisions")
+		formatString: #,0
+		lineageTag: 2e252d83-291b-4aa6-bd54-d36b1b23974f
+
+	measure 'Collisions Forecast' = CALCULATE(SUM(Forecast_Monthly[forecast]), Forecast_Monthly[metric] = "Collisions", Forecast_Monthly[is_forecast] = TRUE())
+		formatString: #,0
+		lineageTag: e67612db-fbf4-4c20-9c8f-90e277d06c9f
+
+	measure 'Collisions Lower 95' = CALCULATE(SUM(Forecast_Monthly[lower_95]), Forecast_Monthly[metric] = "Collisions", Forecast_Monthly[is_forecast] = TRUE())
+		formatString: #,0
+		lineageTag: 3d9bb100-8f53-42df-8dee-42a4770340b3
+
+	measure 'Collisions Upper 95' = CALCULATE(SUM(Forecast_Monthly[upper_95]), Forecast_Monthly[metric] = "Collisions", Forecast_Monthly[is_forecast] = TRUE())
+		formatString: #,0
+		lineageTag: dc931450-f8c7-4ba3-8d73-85846dd90985
+
+	measure 'Collisions Forecast Next 12M' = CALCULATE(SUM(Forecast_Monthly[forecast]), Forecast_Monthly[metric] = "Collisions", Forecast_Monthly[is_forecast] = TRUE())
+		formatString: #,0
+		lineageTag: 4a69c2b9-ab5a-49b1-8d6e-f1333840cedc
+
+	measure 'Collisions Forecast MAPE' = CALCULATE(AVERAGE(Forecast_Monthly[mape_holdout]), Forecast_Monthly[metric] = "Collisions")
+		formatString: 0.0%
+		lineageTag: 1be50433-dca5-414f-9436-f754b1d0173e
+
+	measure 'Collisions Forecast vs Last 12M' =
+			VAR lastActual =
+			    CALCULATE(MAX(Forecast_Monthly[month_start]), Forecast_Monthly[is_forecast] = FALSE())
+			VAR last12 =
+			    CALCULATE(SUM(Forecast_Monthly[actual]), Forecast_Monthly[metric] = "Collisions", Forecast_Monthly[is_forecast] = FALSE(), Forecast_Monthly[month_start] > EDATE(lastActual, -12))
+			RETURN
+			    DIVIDE([Collisions Forecast Next 12M] - last12, last12)
+		formatString: +0.0%;-0.0%
+		lineageTag: 314c7ca4-9ba5-48c5-9327-e3d891b27076
+
+	measure 'KSI Backtest' = CALCULATE(SUM(Forecast_Monthly[backtest]), Forecast_Monthly[metric] = "KSI")
+		formatString: #,0
+		lineageTag: 50169ab2-e891-4d53-b7c2-cf0097de835c
+
+	measure 'KSI Backtest Error %' =
+			VAR pred =
+			    [KSI Backtest]
+			VAR act =
+			    CALCULATE(SUM(Forecast_Monthly[actual]), Forecast_Monthly[metric] = "KSI")
+			RETURN
+			    IF(ISBLANK(pred) || act = 0, BLANK(), DIVIDE(ABS(pred - act), act))
+		formatString: 0.0%
+		lineageTag: ac20c226-3696-493d-a631-17e4f71f9806
+
+	measure 'Collisions Backtest' = CALCULATE(SUM(Forecast_Monthly[backtest]), Forecast_Monthly[metric] = "Collisions")
+		formatString: #,0
+		lineageTag: 4abc41d4-cb60-4871-bf4a-5e38f5916940
+
+	measure 'Collisions Backtest Error %' =
+			VAR pred =
+			    [Collisions Backtest]
+			VAR act =
+			    CALCULATE(SUM(Forecast_Monthly[actual]), Forecast_Monthly[metric] = "Collisions")
+			RETURN
+			    IF(ISBLANK(pred) || act = 0, BLANK(), DIVIDE(ABS(pred - act), act))
+		formatString: 0.0%
+		lineageTag: cfe1afef-07ef-4e08-b3f3-70dcf5efd3ae
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 4174a128-d7f9-476d-814a-76dab837049b
+		summarizeBy: none
+		sourceColumn: month_start
+
+		variation Variation
+			isDefault
+			relationship: 023f5756-884b-43d9-955b-885ff7414cee
+			defaultHierarchy: LocalDateTable_88ae7ddc-583b-4fdd-a7bf-687c60e07bed.'Hiérarchie de dates'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column metric
+		dataType: string
+		lineageTag: e17df8b7-cc35-4333-b72b-94d0460f36bb
+		summarizeBy: none
+		sourceColumn: metric
+
+	column actual
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4ea56ed9-539b-4b83-ad1e-3eac2c1258ff
+		summarizeBy: sum
+		sourceColumn: actual
+
+	column forecast
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4720ef29-bd05-46b1-b4f8-84a5bac50f93
+		summarizeBy: sum
+		sourceColumn: forecast
+
+	column lower_95
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9efc09a7-ed73-4f40-ae14-dafae364e0a3
+		summarizeBy: sum
+		sourceColumn: lower_95
+
+	column upper_95
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b85505de-eacd-439c-8507-670cc5a65ee4
+		summarizeBy: sum
+		sourceColumn: upper_95
+
+	column is_forecast
+		dataType: boolean
+		lineageTag: b6cc96c0-2bbe-4443-b499-91fb2c4667c3
+		summarizeBy: none
+		sourceColumn: is_forecast
+
+	column model
+		dataType: string
+		lineageTag: 9c6719b7-c4b5-469f-9c87-1495be6d8782
+		summarizeBy: none
+		sourceColumn: model
+
+	column mape_holdout
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 700d802a-42aa-468d-9c3e-d9d439a98748
+		summarizeBy: sum
+		sourceColumn: mape_holdout
+
+		annotation SummarizationSetBy = Automatic
+
+	column backtest
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d24a6af3-0718-4c5d-9f14-ac6776857b80
+		summarizeBy: sum
+		sourceColumn: backtest
+
+	partition Forecast_Monthly = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_Forecast_Monthly = Source{[Schema="dbo",Item="Forecast_Monthly"]}[Data]
+				in
+				    dbo_Forecast_Monthly
+
+	annotation PBI_ResultType = Table
+

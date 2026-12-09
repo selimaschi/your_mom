@@ -1,0 +1,77 @@
+table Dim_Position
+	lineageTag: 6220ea85-359b-5d3f-94e3-f51731dc992e
+
+	column position_key
+		dataType: int64
+		lineageTag: 3b955794-b99b-525a-b266-c640305163f4
+		summarizeBy: none
+		sourceColumn: position_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column pedestrian_location
+		dataType: string
+		lineageTag: a65d38d7-9fdd-54a2-8f44-f01f6c1e3644
+		summarizeBy: none
+		sourceColumn: pedestrian_location
+
+		annotation SummarizationSetBy = Automatic
+
+	column pedestrian_movement
+		dataType: string
+		lineageTag: b0c92f79-3870-548d-8e1d-75dd2f0854fc
+		summarizeBy: none
+		sourceColumn: pedestrian_movement
+
+		annotation SummarizationSetBy = Automatic
+
+	column car_passenger
+		dataType: string
+		lineageTag: 2d2f8d09-3858-52ef-888f-333705ce03e2
+		summarizeBy: none
+		sourceColumn: car_passenger
+
+		annotation SummarizationSetBy = Automatic
+
+	column bus_or_coach_passenger
+		dataType: string
+		lineageTag: 9d64c3ba-40b1-5783-ba9b-96dd97fedad5
+		summarizeBy: none
+		sourceColumn: bus_or_coach_passenger
+
+		annotation SummarizationSetBy = Automatic
+
+	column pedestrian_road_maintenance_worker
+		dataType: string
+		lineageTag: f3645044-a89d-5454-9a79-555906c336f5
+		summarizeBy: none
+		sourceColumn: pedestrian_road_maintenance_worker
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Position = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_Dim_Position = Source{[Schema="dbo",Item="Dim_Position"]}[Data],
+				    Dec_0 = Table.AddColumn(dbo_Dim_Position, "__dec_pedestrian_location", each if [pedestrian_location] = "0" then "Not a Pedestrian" else if [pedestrian_location] = "1" then "Crossing on pedestrian crossing facility" else if [pedestrian_location] = "2" then "Crossing in zig-zag approach lines" else if [pedestrian_location] = "3" then "Crossing in zig-zag exit lines" else if [pedestrian_location] = "4" then "Crossing elsewhere within 50m. of pedestrian crossing" else if [pedestrian_location] = "5" then "In carriageway, crossing elsewhere" else if [pedestrian_location] = "6" then "On footway or verge" else if [pedestrian_location] = "7" then "On refuge, central island or central reservation" else if [pedestrian_location] = "8" then "In centre of carriageway - not on refuge, island or central reservation" else if [pedestrian_location] = "9" then "In carriageway, not crossing" else if [pedestrian_location] = "10" then "Unknown or other" else if [pedestrian_location] = "-1" then "Data missing or out of range" else [pedestrian_location], type text),
+				    Drop_0 = Table.RemoveColumns(Dec_0, {"pedestrian_location"}),
+				    Ren_0 = Table.RenameColumns(Drop_0, {{"__dec_pedestrian_location", "pedestrian_location"}}),
+				    Dec_1 = Table.AddColumn(Ren_0, "__dec_pedestrian_movement", each if [pedestrian_movement] = "0" then "Not a Pedestrian" else if [pedestrian_movement] = "1" then "Crossing from driver's nearside" else if [pedestrian_movement] = "2" then "Crossing from nearside - masked by parked or stationary vehicle" else if [pedestrian_movement] = "3" then "Crossing from driver's offside" else if [pedestrian_movement] = "4" then "Crossing from offside - masked by  parked or stationary vehicle" else if [pedestrian_movement] = "5" then "In carriageway, stationary - not crossing  (standing or playing)" else if [pedestrian_movement] = "6" then "In carriageway, stationary - not crossing  (standing or playing) - masked by parked or stationary vehicle" else if [pedestrian_movement] = "7" then "Walking along in carriageway, facing traffic" else if [pedestrian_movement] = "8" then "Walking along in carriageway, back to traffic" else if [pedestrian_movement] = "9" then "Unknown or other" else if [pedestrian_movement] = "-1" then "Data missing or out of range" else [pedestrian_movement], type text),
+				    Drop_1 = Table.RemoveColumns(Dec_1, {"pedestrian_movement"}),
+				    Ren_1 = Table.RenameColumns(Drop_1, {{"__dec_pedestrian_movement", "pedestrian_movement"}}),
+				    Dec_2 = Table.AddColumn(Ren_1, "__dec_car_passenger", each if [car_passenger] = "0" then "Not car passenger" else if [car_passenger] = "1" then "Front seat passenger" else if [car_passenger] = "2" then "Rear seat passenger" else if [car_passenger] = "9" then "unknown (self reported)" else if [car_passenger] = "-1" then "Data missing or out of range" else [car_passenger], type text),
+				    Drop_2 = Table.RemoveColumns(Dec_2, {"car_passenger"}),
+				    Ren_2 = Table.RenameColumns(Drop_2, {{"__dec_car_passenger", "car_passenger"}}),
+				    Dec_3 = Table.AddColumn(Ren_2, "__dec_bus_or_coach_passenger", each if [bus_or_coach_passenger] = "0" then "Not a bus or coach passenger" else if [bus_or_coach_passenger] = "1" then "Boarding" else if [bus_or_coach_passenger] = "2" then "Alighting" else if [bus_or_coach_passenger] = "3" then "Standing passenger" else if [bus_or_coach_passenger] = "4" then "Seated passenger" else if [bus_or_coach_passenger] = "9" then "unknown (self reported)" else if [bus_or_coach_passenger] = "-1" then "Data missing or out of range" else [bus_or_coach_passenger], type text),
+				    Drop_3 = Table.RemoveColumns(Dec_3, {"bus_or_coach_passenger"}),
+				    Ren_3 = Table.RenameColumns(Drop_3, {{"__dec_bus_or_coach_passenger", "bus_or_coach_passenger"}}),
+				    Dec_4 = Table.AddColumn(Ren_3, "__dec_pedestrian_road_maintenance_worker", each if [pedestrian_road_maintenance_worker] = "0" then "No / Not applicable" else if [pedestrian_road_maintenance_worker] = "1" then "Yes" else if [pedestrian_road_maintenance_worker] = "2" then "Not Known" else if [pedestrian_road_maintenance_worker] = "3" then "Probable" else if [pedestrian_road_maintenance_worker] = "-1" then "Data missing or out of range" else [pedestrian_road_maintenance_worker], type text),
+				    Drop_4 = Table.RemoveColumns(Dec_4, {"pedestrian_road_maintenance_worker"}),
+				    Ren_4 = Table.RenameColumns(Drop_4, {{"__dec_pedestrian_road_maintenance_worker", "pedestrian_road_maintenance_worker"}})
+				in
+				    Ren_4
+
+	annotation PBI_ResultType = Table
+

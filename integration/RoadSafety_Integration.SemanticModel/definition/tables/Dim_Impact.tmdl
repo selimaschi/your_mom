@@ -1,0 +1,75 @@
+table Dim_Impact
+	lineageTag: da1e95a5-623a-4aa6-a29c-15b2a6d431d8
+
+	column impact_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 487eb918-815b-4575-b7cb-10fa5a903c50
+		summarizeBy: none
+		sourceColumn: impact_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_point_of_impact
+		dataType: string
+		lineageTag: 68ddee3c-96d6-4071-8d0f-9e5f659bfc4f
+		summarizeBy: none
+		sourceColumn: first_point_of_impact
+
+		annotation SummarizationSetBy = Automatic
+
+	column skidding_and_overturning
+		dataType: string
+		lineageTag: 9c023978-bfa3-431d-80da-b1c7d93e2e26
+		summarizeBy: none
+		sourceColumn: skidding_and_overturning
+
+		annotation SummarizationSetBy = Automatic
+
+	column hit_object_in_carriageway
+		dataType: string
+		lineageTag: 3aaa33a6-c9cd-466a-bb26-15eac3d93ee4
+		summarizeBy: none
+		sourceColumn: hit_object_in_carriageway
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_leaving_carriageway
+		dataType: string
+		lineageTag: de56c524-a99d-4d26-82e7-39f57f9271b4
+		summarizeBy: none
+		sourceColumn: vehicle_leaving_carriageway
+
+		annotation SummarizationSetBy = Automatic
+
+	column hit_object_off_carriageway
+		dataType: string
+		lineageTag: 8aa63757-46b6-4c4a-a623-051c05db2b46
+		summarizeBy: none
+		sourceColumn: hit_object_off_carriageway
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Impact Point' = SWITCH(TRIM(Dim_Impact[first_point_of_impact]),"0","No impact","1","Front","2","Rear","3","Driver side","4","Passenger side","Unknown")
+		lineageTag: 75bbdf58-db31-4f5f-b039-c08e658e4645
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Skidding / Overturning' = SWITCH(TRIM(Dim_Impact[skidding_and_overturning]),"0","None","1","Skidded","2","Skidded and overturned","3","Jackknifed","4","Jackknifed and overturned","5","Overturned","Unknown")
+		lineageTag: 015d8e6c-d68e-4c80-8ce7-49b32e76da35
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Impact = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_Dim_Impact = Source{[Schema="dbo",Item="Dim_Impact"]}[Data]
+				in
+				    dbo_Dim_Impact
+
+	annotation PBI_ResultType = Table
+

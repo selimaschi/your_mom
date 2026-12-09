@@ -1,0 +1,100 @@
+table Dim_Road
+	lineageTag: 7fef5871-c47c-471a-b1e5-c5b0e5a25f6e
+
+	column road_key
+		dataType: int64
+		formatString: 0
+		lineageTag: db2ece89-e9d8-4b57-beef-5f23fb8d7860
+		summarizeBy: none
+		sourceColumn: road_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_road_class
+		dataType: string
+		lineageTag: 3b0feb90-394d-4574-a655-9f76bb9e9cae
+		summarizeBy: none
+		sourceColumn: first_road_class
+
+		annotation SummarizationSetBy = Automatic
+
+	column road_type
+		dataType: string
+		lineageTag: f4214217-7f88-411c-aad2-3c69014c07cc
+		summarizeBy: none
+		sourceColumn: road_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column speed_limit
+		dataType: string
+		lineageTag: 9a62f69c-db20-4e58-a301-bf753cc3bd58
+		summarizeBy: none
+		sourceColumn: speed_limit
+
+		annotation SummarizationSetBy = Automatic
+
+	column junction_detail
+		dataType: string
+		lineageTag: 8a37e50f-9d61-4cfe-bac1-a627388f9854
+		summarizeBy: none
+		sourceColumn: junction_detail
+
+		annotation SummarizationSetBy = Automatic
+
+	column junction_control
+		dataType: string
+		lineageTag: d2969028-0e35-4697-990b-033973aa8aa5
+		summarizeBy: none
+		sourceColumn: junction_control
+
+		annotation SummarizationSetBy = Automatic
+
+	column pedestrian_crossing
+		dataType: string
+		lineageTag: a9cedc26-dfd4-4481-bff0-958b51e27c57
+		summarizeBy: none
+		sourceColumn: pedestrian_crossing
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Road Type' = SWITCH(TRIM(Dim_Road[road_type]),"1","Roundabout","2","One-way street","3","Dual carriageway","6","Single carriageway","7","Slip road","12","One-way / slip road","Unknown")
+		lineageTag: 04f8d0c4-bcb3-467b-8413-ff4b54510f2c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Road Class' = SWITCH(TRIM(Dim_Road[first_road_class]),"1","Motorway","2","A(M)","3","A road","4","B road","5","C road","6","Unclassified","Unknown")
+		lineageTag: 48d215a0-87d4-4dd4-b871-3392dddbf96d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Speed Limit' = IF(IFERROR(VALUE(TRIM(Dim_Road[speed_limit])),-1) IN {20,30,40,50,60,70},IFERROR(VALUE(TRIM(Dim_Road[speed_limit])),-1) & " mph","Unknown")
+		lineageTag: 4a5670c5-b2af-48ae-80d4-6d2d8293076e
+		summarizeBy: none
+		sortByColumn: 'Speed Limit Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Speed Limit Order' = IF(IFERROR(VALUE(TRIM(Dim_Road[speed_limit])),-1) IN {20,30,40,50,60,70},IFERROR(VALUE(TRIM(Dim_Road[speed_limit])),-1),99)
+		lineageTag: 47351693-93a9-488a-8db8-e25d84a01f24
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column road_class_label = SWITCH(VALUE(Dim_Road[first_road_class]),1,"Motorway",2,"A(M)",3,"A road",4,"B road",5,"C road",6,"Unclassified","Unknown")
+		dataType: string
+		lineageTag: 66165562-ba3c-4e03-ab9a-aa480f44461d
+
+	partition Dim_Road = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServerName, "DW_RoadSafety"),
+				    dbo_Dim_Road = Source{[Schema="dbo",Item="Dim_Road"]}[Data]
+				in
+				    dbo_Dim_Road
+
+	annotation PBI_ResultType = Table
+

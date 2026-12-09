@@ -9,7 +9,7 @@ Ouvrir **`RoadSafety_Integration.pbip`** (un seul rapport, un seul modèle séma
 | BO2 · Dangerous regions | BO2 · Module (accueil), 1 Where, 2 Deprivation, 3 Risk score, 4 Urban vs rural, 5 Neighbourhoods, 6 Hotspots (DBSCAN) |
 | BO3 · Anticipate risk | 1 Overview, 2 Severity trends, 3 Trends & drivers, 4 Forecast, 5 Year-over-year |
 | BO4 · Drivers & vehicles | 1 Driver profile, 2 Vehicle profile, 3 Severity & hotspots, 4 Manoeuvre & impact, 5 High-risk combinations |
-| BO5 | page d'accueil (module non construit) |
+| BO5 · Police response | BO5 · Module (accueil), 1 Overview, 2 Where, 3 When & which |
 
 ## Étapes pour que tout fonctionne
 1. **Base SQL** : `DW_RoadSafety` doit contenir les tables du DW (ETL) + `Forecast_Monthly` (BO3) + `ML_BO4_Rules` (BO4) + `ML_BO2_Hotspots` / `ML_BO2_Hotspot_Points` (BO2).
@@ -56,3 +56,15 @@ Les pages BO1 (1920×1080) ont été remises à l'échelle 1480×720 avec le mê
 - Page Hotspots : « Min Hotspot KSI » redevient un paramètre numérique (curseur à valeur unique, défaut 5).
 - Page Risk score : la matrice démarre au niveau pays (région > force de police > autorité locale, avec les boutons d'exploration).
 - Les cartes nécessitent l'option Power BI : Fichier > Options > Global > Sécurité > « Utiliser les visuels Carte et Carte choroplèthe ».
+
+## Ce qui a été ajouté pour BO5
+BO5 n'utilise que les tables déjà présentes (`Fact_Collision`, `Dim_Date`, `Dim_Time`, `Dim_Location`, `Dim_Severity`, `Dim_Conditions`, `Dim_Road`) : rien à créer dans `DW_RoadSafety`, aucune requête nouvelle vers SQL Server.
+- 4 tables, toutes préfixées `BO5` :
+  - `BO5 Measures` : les 35 mesures BO5 (dossiers d'affichage 1 Counts … 9 Map). `Collisions` existait déjà (BO3), la mesure BO5 s'appelle donc `BO5 Collisions`.
+  - `BO5 Police Force` : les 44 forces de police avec leur contour pour la carte (liste intégrée, sans base de données).
+  - `BO5 Weekday` (jours Lun → Dim) et `BO5 Trend Year` (années des courbes) : tables calculées DAX.
+- 2 relations : `Dim_Location[police_force]` → `BO5 Police Force[police_force_code]` et `Dim_Date[day_of_week]` → `BO5 Weekday[day_of_week]`. Aucune colonne ni mesure existante n'est modifiée.
+- 3 pages `BO5 · 1 Overview`, `BO5 · 2 Where`, `BO5 · 3 When & which` (1480×720, même bandeau, même barre latérale, même fond). Les segments BO5 sont synchronisés entre eux seulement (groupes `bo5_*`).
+- Page `BO5 · Module` : la note « Module planned » est remplacée par les 3 boutons de pages, et le texte STATUS décrit le module.
+- Taux de présence = collisions où un policier est venu ÷ collisions signalées sur place. Un `police_attended` vide (collision auto-déclarée) est exclu du taux. Avec un DW chargé par le `DW_Load.dtsx` d'origine, les auto-déclarées valent 0 (non présentes) : le taux est alors d'environ 69 % chaque année et le texte de synthèse le signale.
+- Source BO5 et script d'intégration (relançable) : dépôt `BO5_Police_Response`, `python tools/build_pbip.py` puis `python tools/integrate_bo5.py <dossier integration>`.

@@ -160,3 +160,10 @@ relationship a05277c2-e37c-5395-b412-4c7a17f173f9
 	fromColumn: ML_BO2_Hotspot_Points.time_key
 	toColumn: Dim_Time.time_key
 
+relationship 281c905e-2c65-979f-142f-2b253769aede
+	fromColumn: Dim_Location.police_force
+	toColumn: 'BO5 Police Force'.police_force_code
+
+relationship 5bd0b219-332a-7830-7010-5d385d461eb8
+	fromColumn: Dim_Date.day_of_week
+	toColumn: 'BO5 Weekday'.day_of_week

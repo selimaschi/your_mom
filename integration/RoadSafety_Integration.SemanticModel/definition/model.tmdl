@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["Fact_Vehicle","Dim_Vehicle","Dim_Driver","Dim_Manoeuvre","Dim_Impact","Dim_Location","Dim_Road","Dim_Severity","Dim_Conditions","Dim_Time","Dim_Date","ML_BO4_Rules","Fact_Casualty","Fact_Collision","Forecast_Monthly","Dim_Casualty","Dim_Position","ML_BO1_Network_Archetype","ML_BO1_Crash_Scenario","ML_BO1_Model_Summary","ML_BO2_Hotspots","ML_BO2_Hotspot_Points","Ref_Codes","Ref_LocalAuthority","ServerName","StagingDatabase"]
+annotation PBI_QueryOrder = ["Fact_Vehicle","Dim_Vehicle","Dim_Driver","Dim_Manoeuvre","Dim_Impact","Dim_Location","Dim_Road","Dim_Severity","Dim_Conditions","Dim_Time","Dim_Date","ML_BO4_Rules","Fact_Casualty","Fact_Collision","Forecast_Monthly","Dim_Casualty","Dim_Position","ML_BO1_Network_Archetype","ML_BO1_Crash_Scenario","ML_BO1_Model_Summary","ML_BO2_Hotspots","ML_BO2_Hotspot_Points","Ref_Codes","Ref_LocalAuthority","ServerName","StagingDatabase","BO5 Measures","BO5 Police Force"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
@@ -41,6 +41,10 @@ ref table ML_BO2_Hotspots
 ref table ML_BO2_Hotspot_Points
 ref table 'Min Hotspot KSI'
 ref table LocalDateTable_88ae7ddc-583b-4fdd-a7bf-687c60e07bed
+ref table 'BO5 Measures'
+ref table 'BO5 Police Force'
+ref table 'BO5 Weekday'
+ref table 'BO5 Trend Year'
 
 ref cultureInfo en-US
 

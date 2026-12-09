@@ -1,12 +1,12 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "sb_note",
+  "name": "sb_lbl_mod",
   "position": {
     "x": 12,
-    "y": 430,
-    "z": 311,
-    "height": 80,
-    "width": 176
+    "y": 74,
+    "z": 301,
+    "height": 28,
+    "width": 180
   },
   "visual": {
     "visualType": "textbox",
@@ -18,9 +18,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Module planned. Page not built yet.",
+                    "value": "MODULES",
                     "textStyle": {
-                      "fontSize": "9pt",
+                      "fontWeight": "bold",
+                      "fontSize": "8pt",
                       "color": "#BDB3CC"
                     }
                   }

@@ -1,0 +1,17 @@
+/// BO5: years for the trend charts. Not linked, so the trends always show every year.
+table 'BO5 Trend Year'
+	lineageTag: 612b35c6-5f7b-3638-9cb8-0d2c9806fbe7
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 76e5b64e-e4af-70b5-c049-3e2cc870c87a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'BO5 Trend Year' = calculated
+		mode: import
+		source = DISTINCT ( SELECTCOLUMNS ( Dim_Date, "Year", Dim_Date[year] ) )

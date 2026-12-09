@@ -20,9 +20,9 @@
                   {
                     "value": "STATUS",
                     "textStyle": {
-                      "fontWeight": "bold",
                       "fontSize": "9pt",
-                      "color": "#6E6480"
+                      "color": "#6E6480",
+                      "fontWeight": "bold"
                     }
                   }
                 ]
@@ -41,15 +41,15 @@
               {
                 "textRuns": [
                   {
-                    "value": "Module not built yet. ",
+                    "value": "Module built: 3 pages. ",
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontSize": "14pt",
-                      "color": "#C0392B"
+                      "color": "#7B4FB8"
                     }
                   },
                   {
-                    "value": "The sidebar route is live; pages for this module can be added to this same report.",
+                    "value": "Use the page buttons in the sidebar: 1 Overview (rate, trend, severity, summary), 2 Where (map and ranking of the 44 police forces), 3 When & which (weekday × hour, urban/rural, light, weather, speed limit).",
                     "textStyle": {
                       "fontSize": "12pt",
                       "color": "#2B1B3D"
@@ -71,7 +71,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Tables already in the integrated model: ",
+                    "value": "Data: ",
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontSize": "10pt",
@@ -79,7 +79,7 @@
                     }
                   },
                   {
-                    "value": "Fact_Collision (police_attended), Dim_Location (police_force_name), Dim_Time (hour)",
+                    "value": "Fact_Collision (police_attended, collision_count), Dim_Date, Dim_Time, Dim_Location, Dim_Severity, Dim_Conditions, Dim_Road. Measures are in the table 'BO5 Measures'.",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#2B1B3D"
